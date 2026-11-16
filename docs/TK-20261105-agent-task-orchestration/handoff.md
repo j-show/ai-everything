@@ -6,7 +6,7 @@
 
 实现兼容 Claude/Codex 声明的 `agent-worker`：拆任务树、按依赖并行派发、每个 worker 独立 worktree 实现并提交、基线变化则反复 rebase/解决冲突/验证后申报，主代理串行集成、清理并完成 reviewer 审查闭环。
 
-按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，宿主结论分别以[桌面 addef8c 复验](codex-acceptance-addef8c-20261116.md)和[独立 CLI 104824e 验收](codex-cli-acceptance-20261116.md)为准；第 15 节保留历史范围。
+按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，宿主结论分别以[桌面 addef8c 复验](codex-acceptance-addef8c-20261116.md)和[独立CLI 6bff844完整验收](codex-cli-full-6bff844-20261116.md)为准；第 15 节保留历史范围。
 
 固定决策：公共技能使用仓库现有技能，其他技能仅属于此 Agent；feature 调用 dev-requirement，bugfix 调用 dev-debug，仅跳过子任务流程文档创建；主代理整体自审闭环；部署暂不处理。用户已授权持续定位、修复、复审、验证，不新增逐轮审批。本仓库不自动创建分支或提交；任务工作分支/worktree 由已批准的编排协议管理。
 
@@ -29,9 +29,9 @@ flowchart LR
 | --- | --- |
 | B1–B37 资源、协议及脚本 | 已实现；schema 2、brief/接口、预留、分类回报、生命周期、并行 worktree 与 Git CAS 集成 |
 | Codex 桌面原生子代理 | addef8c 本轮全新上下文、并行开发、原实例 rebase、退役及清理均通过，DONE，零任务资源遗留；[证据](codex-acceptance-addef8c-20261116.md) |
-| 自动回归范围 | 桌面受测包 addef8c 的 Agent 回归54/54；CLI本轮真实测试8/8，未重跑该自动回归；维护脚本仍属此前历史。新设备均须重验 |
+| 自动回归范围 | 脚本回归61/61属于此前审批拒绝修复阶段；本轮CLI四组真实测试分别8/8、4/4、4/4、4/4，未另跑脚本回归，不能混算；新设备均须重验 |
 | 历史路径验收 | Agent 回归 43/43；2026-11-16 桌面原生新上下文复验 DONE、最终测试 8/8；首轮失败的两个 worktree/未退役授权已在修复版中安全清理，原 run DONE，见[恢复记录](codex-recovery-20261116.md) |
-| 独立 Codex CLI | 0.169.0-alpha.11.1 / 提交104824e：全新上下文、并行、原实例 rebase、退役/清理 DONE，真实测试8/8、零任务资源遗留；有转义纠正/临时入口辅助，见[独立记录](codex-cli-acceptance-20261116.md) |
+| 独立 Codex CLI | 0.169.0-alpha.11.1 / 6bff844：四组新运行全覆盖并行、rebase/冲突、返回丢失注入、停止接管、旧授权拒绝、退役/清理，均DONE；六实例退役、零任务资源遗留，见[完整验收](codex-cli-full-6bff844-20261116.md) |
 | Claude 真实宿主 | 用户2026-11-16明确暂缓；本次未找到CLI及已检测认证，真实宿主验收未执行，见[状态记录](claude-acceptance-status-20261116.md) |
 | 部署 | 用户明确暂不处理，尚未集成部署器 |
 
@@ -45,13 +45,15 @@ flowchart LR
 
 ## 当前已提交版本验收
 
-独立 CLI 的新运行 `bc66f518-d8e0-4784-bcc7-e8217e7a4629` 已在隔离配置/临时仓库中达到 DONE；任务 worktree/分支/未退役授权均为0。它以104824e为受测提交，有命令转义纠正、临时 worker-cli.mjs 及一次协调消息辅助，不能称为无辅助；认证副本已移除，详见[CLI记录](codex-cli-acceptance-20261116.md)。此结论独立于下述桌面运行。
+当前CLI结论以[6bff844完整验收](codex-cli-full-6bff844-20261116.md)为准：四组全新运行均DONE、六个原生实例RETIRED，任务worktree/分支/未退役授权合计0，各根目录为空。原日志hash和包32文件清单均核对，临时认证已移除。锁竞争、cmd/commit引号等纠正已记录；不把它写成无纠正、全局孤儿为0或Claude已验收。下述较早基础验收及恢复保持各自历史范围。
+
+较早独立CLI基础运行 `bc66f518-d8e0-4784-bcc7-e8217e7a4629` 已在隔离配置/临时仓库中达到 DONE；任务 worktree/分支/未退役授权均为0。它以104824e为受测提交，有命令转义纠正、临时 worker-cli.mjs 及一次协调消息辅助，不能称为无辅助；认证副本已移除，详见[CLI记录](codex-cli-acceptance-20261116.md)。此结论独立于下述桌面运行。
 
 提交 addef8c 的全新临时运行 `68a501dc-6d99-40a0-ac9d-0fbdbceb7bc5` 已从派发至 finish 完整通过。最终 worktreeRoot 为空、任务分支 0、未退役授权 0，两实例 RETIRED，原日志 hash 未变，详见[最新记录](codex-acceptance-addef8c-20261116.md)。下述旧现场恢复仅为历史，不表示当前仍有已知遗留，也不代表旧提交本身通过。
 
-## CLI边界场景与当前恢复
+## 历史CLI边界验收与修复恢复
 
-最新原边界验收提交390960a：创建返回丢失受控注入、运行中停止/接管及旧报告Stale attempt拒绝通过；conflict真实冲突解决通过，但原提交因审批拒绝误判未能收尾。现用未提交修复在原独立CLI控制器中安全退役/清理conflict，三组均DONE，任务worktree/分支/未退役授权均0，见[边界恢复](codex-approval-recovery-20261116.md)。不能把恢复倒写为390960a原提交全程通过，需在修复提交后按新版本另行复验。Claude继续暂缓。
+390960a原边界验收的conflict功能通过但退役失败，后来以当时未提交修复恢复三组DONE，见[恢复记录](codex-approval-recovery-20261116.md)。该修复已提交为6bff844，并已完成上文四组从头验收；不得继续把“修复提交后尚待复验”当作当前状态，也不得把成功回写为390960a原提交通过。Claude继续暂缓。
 
 ## 历史退役恢复
 
@@ -75,7 +77,7 @@ git --version
 node --test agents/agent-worker/tests/*.test.mjs scripts/upgrade/init.test.mjs scripts/deploy/deploy.test.mjs
 ```
 
-4. Claude验收已暂缓，只有用户明确恢复后才重新检查CLI/认证并继续，不自动安装或登录。CLI边界场景已有新证据与conflict修复恢复，按[版本范围](codex-approval-recovery-20261116.md)核对，不再统一标为未执行；修复提交后的新版本仍需复验；新设备/版本或权限变化时重新验证独立 CLI，不能沿用本机结论。均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
+4. Claude验收已暂缓，只有用户明确恢复后才重新检查CLI/认证并继续，不自动安装或登录。CLI边界场景已在6bff844完成新运行验收，按[完整范围](codex-cli-full-6bff844-20261116.md)核对；新设备、后续版本或权限变化仍须重新验收；新设备/版本或权限变化时重新验证独立 CLI，不能沿用本机结论。均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
 5. 记录重复派发、遗留授权/写入者、保留线程、worktree 和人工介入；停止后接管与旧 attempt 重放必须实际执行。创建返回丢失明确标注故障注入边界；不能夸大为真实网络丢包。
 
 旧 CLI 为 0.166.0-alpha.6；曾遇到 `--ephemeral` 缺父 rollout、旧 `-s workspace-write` 在托管配置下无效、PowerShell 及自动审批受限。隔离配置的受限可写临时根与系统 cmd.exe 曾使部分路径前进，最终审批服务超时仍阻塞。这是旧版本历史阻塞，本次0.169.0-alpha.11.1的辅助验收已通过，不能继续标为当前阻塞；新宿主仍须重新判断能力；不要改真实用户配置或绕过审批。

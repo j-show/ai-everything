@@ -14,7 +14,7 @@ Workers must be created with explicitly fresh context. [2026-11-16 desktop accep
 
 Committed version addef8c passed [fresh-context desktop acceptance](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md): parallel development, same-instance rebase, retirement and cleanup reached DONE with zero remaining task worktrees, branches or unretired leases.
 
-[Independent CLI acceptance](docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md) also reached DONE with zero task leftovers on 0.169.0-alpha.11.1 / 104824e, with command-quoting corrections and temporary-entry assistance; it remains distinct from desktop acceptance.
+[Full independent CLI acceptance of 6bff844](docs/TK-20261105-agent-task-orchestration/codex-cli-full-6bff844-20261116.md) passed four fresh runs on 0.169.0-alpha.11.1: parallel work, rebase/conflicts, binding-response loss injection, stopped-worker takeover and stale-report rejection. All six task instances retired with zero task leftovers. Corrections, earlier failures/recoveries and desktop scope remain separately recorded.
 
 [Claude acceptance is deferred by the user](docs/TK-20261105-agent-task-orchestration/claude-acceptance-status-20261116.md): the environment check found no CLI or available authentication in the checked locations; real-host acceptance has not run. Resume only on explicit user instruction; Codex desktop and CLI results retain their separate scopes.
 

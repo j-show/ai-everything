@@ -1,5 +1,7 @@
 # 审批前拒绝误判修复与 conflict 宿主恢复（2026-11-16）
 
+后续该修复提交为6bff844，已完成[四组从头真实CLI验收](codex-cli-full-6bff844-20261116.md)。本文仍是390960a原失败及当时修复版恢复的历史记录，不与新运行混算。
+
 ## 当前结果与版本边界
 
 conflict 原运行 `b85cbbb0-5867-4deb-b4bd-2d54b76b65cf` 已由修复版经真实宿主核验、安全退役和 cleanup 恢复为 DONE。与原已完成的 lost、takeover 一并复核，三组临时仓库任务 worktree、任务分支和未退役授权均为 **0**，各 worktreeRoot 为空；当前及历史退休 worker 日志 hash 均复核未变。

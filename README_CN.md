@@ -14,7 +14,7 @@
 
 已提交版本 addef8c 的[全新上下文桌面验收](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)通过：并行开发、原实例 rebase、退役和清理均完成，DONE，本运行任务 worktree/分支/未退役授权均为 0。
 
-[独立 CLI 验收](docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md)在0.169.0-alpha.11.1 / 104824e上也达到DONE、零任务资源遗留；包含命令转义纠正和临时入口辅助，与桌面验收分别记录。
+[6bff844完整独立CLI验收](docs/TK-20261105-agent-task-orchestration/codex-cli-full-6bff844-20261116.md)在0.169.0-alpha.11.1上四组新运行均DONE，覆盖并行、rebase/冲突、返回丢失注入、停止接管和旧授权拒绝；六实例退役、零任务资源遗留。过程纠正、历史失败/恢复和桌面范围分别记录。
 
 [Claude验收由用户明确暂缓](docs/TK-20261105-agent-task-orchestration/claude-acceptance-status-20261116.md)：本次检查范围内未找到CLI及可用认证，真实宿主验收未执行；仅在明确恢复后继续，Codex桌面与独立CLI通过范围保持分开。
 

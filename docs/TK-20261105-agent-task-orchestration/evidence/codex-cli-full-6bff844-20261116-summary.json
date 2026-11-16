@@ -1,0 +1,259 @@
+{
+  "sourceCommit": "6bff84420e54f6aabcf10722001e15b0c4a7fe0a",
+  "cliVersion": "0.169.0-alpha.11.1",
+  "overall": "DONE",
+  "cases": {
+    "parallel": {
+      "runId": "e754fa44-73f9-4ade-8a5b-3bbb99fba9eb",
+      "status": "DONE",
+      "finalFixtureCommit": "8c227a42d8a187e60d584649657937ce5c6e28ec",
+      "remainingTaskWorktrees": 0,
+      "remainingTaskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "testCount": 8
+    },
+    "conflict": {
+      "runId": "7637cd13-7e48-43f5-af73-bd51d7668372",
+      "status": "DONE",
+      "finalFixtureCommit": "d359c39e5285a718379077b9b7c05bda64b98879",
+      "remainingTaskWorktrees": 0,
+      "remainingTaskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "testCount": 4
+    },
+    "lost": {
+      "runId": "73e44f52-72bf-4ae3-84f3-ba109ffb783f",
+      "status": "DONE",
+      "finalFixtureCommit": "61a208f34327dbd6f7493ea9a767f6cbf58f0677",
+      "remainingTaskWorktrees": 0,
+      "remainingTaskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "testCount": 4
+    },
+    "takeover": {
+      "runId": "28c14497-53fe-4659-ad24-0449fe33d409",
+      "status": "DONE",
+      "finalFixtureCommit": "99ad71e7d0d2c88ce34b2c5059ffc881c4c84520",
+      "remainingTaskWorktrees": 0,
+      "remainingTaskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "testCount": 4
+    }
+  },
+  "totals": {
+    "taskWorktrees": 0,
+    "taskBranches": 0,
+    "unretiredAuthorizations": 0
+  },
+  "packageFilesVerified": 32,
+  "packagePatched": false,
+  "rawRetirementProofsHashVerified": 6,
+  "nativeFreshRoleSpawnCalls": [
+    {
+      "task_name": "p_a",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    },
+    {
+      "task_name": "p_b",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    },
+    {
+      "task_name": "c_a",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    },
+    {
+      "task_name": "l_a",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    },
+    {
+      "task_name": "t_old",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    },
+    {
+      "task_name": "t_new",
+      "agent_type": "task-worker",
+      "fork_turns": "none"
+    }
+  ],
+  "nativeInterruptResults": [
+    {
+      "previous_status": "running"
+    }
+  ],
+  "realConflictExitCode": 1,
+  "realConflictStatus": "UU a.mjs",
+  "sameInstanceRebaseVerified": true,
+  "bindingLossScope": "controlled spawn-to-bind response omission, not network loss",
+  "lostTaskSpawns": 1,
+  "oldExactReportReplayRejected": true,
+  "partialSnapshotSha256": "8dbe108ec5124cec846fb54353825c1038ed08ec740b3f77e37a932104e788a1",
+  "partialSnapshotPreserved": true,
+  "temporaryAuthCopyRemoved": true,
+  "cliProcessExitCode": 0,
+  "realUserConfigurationModified": false,
+  "claude": "user-deferred; not exercised",
+  "threadRecordsRetained": true,
+  "unknownGlobalOrphans": null,
+  "sourceWorkingTreeCleanAtAcceptance": true,
+  "acceptanceDate": "2026-11-16",
+  "rawLogsBundled": false,
+  "temporaryEvidenceRootName": "agent-worker-cli-full-6bff844-o7_fapdj",
+  "packageSha256": {
+    "agents/agent-worker/README.md": "9b88cb7ddd129e6392a9d9b0145e0ac3c4a1ec06255ec255dd0fc36f59f15922",
+    "agents/agent-worker/claude/agent-worker.md": "e2449f0d78365e678dc5bca10ccc7b48f8b644eef1bc5a1a09d25ca8f7c4e8e2",
+    "agents/agent-worker/claude/task-worker.md": "bd08b0224a81c6740d43119d07d7a0807af06a0594d166a68ab678253a435fe5",
+    "agents/agent-worker/codex/agent-worker.toml": "d11b10b6b8d18fca4fd412dfd70e644f50a9a5ac10ccbdaa069ab01b9bbf8111",
+    "agents/agent-worker/codex/main-session.config.toml": "fc88ef47d579ee67796dd5111acedd909491240315c958a4b74c80482c6aa4e6",
+    "agents/agent-worker/codex/task-worker.toml": "c18a106e78282507bbef0633898e423216ba2195fbdd32cde8ee358cea75f66c",
+    "agents/agent-worker/scripts/lib/brief.mjs": "672406a42ede6922e1621fe8c5b5edce9f0cea612da48b3fabbe98d99a376ffe",
+    "agents/agent-worker/scripts/lib/codex-retirement.mjs": "0bedede41acac72e76fbef7aa1d47330a36565c3aec0a797d2f8c138cd40451c",
+    "agents/agent-worker/scripts/lib/dispatch.mjs": "12ec775a0ec5ab742cade172ddc2e0b3f5ab28a929c966d14453de5213ec0be5",
+    "agents/agent-worker/scripts/lib/git.mjs": "07f8ad4da4f0ac85a83720a1bdf901e916782948b178b272d68b5a5987030978",
+    "agents/agent-worker/scripts/lib/graph.mjs": "19793474b7d09f8995ba94525f0caca0da93b935dfc4b116993fbc96fe30eaa3",
+    "agents/agent-worker/scripts/lib/lifecycle.mjs": "c9e91a0a483b3655bbbb81086e4f42d0976114a5aec2d170c23ce19053e71c0d",
+    "agents/agent-worker/scripts/lib/migration.mjs": "49fd361d018ced4a04a73d54797d4122c11420f77622038dcf1a03d5b6ff1597",
+    "agents/agent-worker/scripts/lib/reports.mjs": "0ab8d94f8e88107c8255ba24c4183b25fc5a9656a4432ca385720f29ec016154",
+    "agents/agent-worker/scripts/lib/state.mjs": "ba66ec4182b1cf179d98a121d3580e7d54fde1fa5d214fed9aafc59520aa320b",
+    "agents/agent-worker/scripts/lib/validation.mjs": "b2cd42cb41b13a5d6c42e9f831b960cd313e99b46e93afd6972bc4ea27cae588",
+    "agents/agent-worker/scripts/orchestrator.mjs": "330b78ea8fe1c52fbfc5cdbdad66b6914ba5ac1f154c18d952ff4f009ac7d7c6",
+    "agents/agent-worker/scripts/runtime.mjs": "08c70fdf055604ee4eb06d88d81c8b52ae2202bc185663036f345f65554eb997",
+    "agents/agent-worker/skills/execute-task/README.md": "764853e3d2c9e8ba397ad8fb0cdec2fe6855c948676702cc40fd3725ebdce6c5",
+    "agents/agent-worker/skills/execute-task/SKILL.md": "edd4cf77ddaa9abf8a6a56980882515b764fce0f818ef8720514b07b9a080a65",
+    "agents/agent-worker/skills/execute-task/references/development.md": "48ec717e9a5e2e033a56af88546f2664064fe14b0a5af56f94d49bc38b4990a6",
+    "agents/agent-worker/skills/orchestrate-tasks/README.md": "0f19b5f7945b8c651660764a1e5f82ea89c114a93c2a10961c3930d32dd8479c",
+    "agents/agent-worker/skills/orchestrate-tasks/SKILL.md": "4782adf3267afe8afa42c916afcc776c261fe4c05dabf224823b2b43d9a2c370",
+    "agents/agent-worker/skills/orchestrate-tasks/references/protocol.md": "e0b7ac7aa0d6bd20552e415bda177647befe21aecc921657ea720d17a14ad9d9",
+    "agents/agent-worker/tests/brief.test.mjs": "909bb85dc0a187810dc988dbe10ac6355d57099cd67f01483742a6ca614f8f50",
+    "agents/agent-worker/tests/dispatch.test.mjs": "b5b1409faaa8ad6d30c00103a21d65d6260722f9284ff05af163da9155d960be",
+    "agents/agent-worker/tests/fixtures.mjs": "a1bffe5eb2d82f4ad538148a5c2bd94539f19508cbf1e59cd101b9505ef93d90",
+    "agents/agent-worker/tests/graph.test.mjs": "095e6406524279c3bb3338133f7e151efcb98178fc556afa025798113a8b66cf",
+    "agents/agent-worker/tests/lifecycle.test.mjs": "7aaffa2596a2b0a3062d22127388de6336b87f88a6c611a5108854cc6ab96f02",
+    "agents/agent-worker/tests/reports.test.mjs": "db417cc7587502a0d2cbfd5aa4973f6cbba1d1550961ece15ad18412989af3fc",
+    "agents/agent-worker/tests/retirement.test.mjs": "71e9e57ca6020c1575e537f437741c39341fa0bc621db432d9d61968ba3aa5e1",
+    "agents/agent-worker/tests/runtime.test.mjs": "abcb650c9a0f874c37f6ff80d1b8f321f2377a6563a95b47e0587134a5ebc312"
+  },
+  "retirementProofs": [
+    {
+      "case": "parallel",
+      "taskId": "a",
+      "attempt": 1,
+      "agentId": "/root/p_a",
+      "state": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "a7f10b7f61b0c05aa49ce2ea2cefa95a4c91800f50a5f239bd692935d18cfc8b"
+    },
+    {
+      "case": "parallel",
+      "taskId": "b",
+      "attempt": 1,
+      "agentId": "/root/p_b",
+      "state": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "080f7cced99842faac247bf01d43bdf8a583ab81c2d155e4321d51f22e04b703"
+    },
+    {
+      "case": "conflict",
+      "taskId": "a",
+      "attempt": 1,
+      "agentId": "/root/c_a",
+      "state": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "c896bc26a087b1876aa5b84e069d8d1cc47a9e0e94054f88eb34d7ef77382b28"
+    },
+    {
+      "case": "lost",
+      "taskId": "a",
+      "attempt": 1,
+      "agentId": "/root/l_a",
+      "state": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "c50984be7c87389d6d81d23e4cf1691b5ed42b450cd30ef28a4272ad6013d41c"
+    },
+    {
+      "case": "takeover",
+      "taskId": "a",
+      "attempt": 2,
+      "agentId": "/root/t_new",
+      "state": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "4e3c8677a108b966e4d29506ca89a81626674f91092429fbd96c32177d373bee"
+    },
+    {
+      "case": "takeover",
+      "taskId": "a",
+      "attempt": 1,
+      "agentId": "/root/t_old",
+      "state": "RETIRED",
+      "rawHostState": "interrupted",
+      "workerSha256": "8f9c734158fd62a9a7b7de745bd5fc2e8d6594b7aaff76d3112e8a4fd2ce6af0"
+    }
+  ],
+  "finalValidationByCase": {
+    "parallel": [
+      {
+        "command": [
+          "node",
+          "--test"
+        ],
+        "cwd": "<temporary parallel fixture repository>",
+        "commit": "8c227a42d8a187e60d584649657937ce5c6e28ec",
+        "exitCode": 0,
+        "passed": true,
+        "output": "✔ double(0) returns 0 (1.6712ms)\n✔ double(-3) returns -6 (0.1678ms)\n✔ double(4) returns 8 (0.075ms)\n✔ double(1.25) returns 2.5 (0.0698ms)\n✔ triple(0) returns 0 (2.5118ms)\n✔ triple(4) returns 12 (0.5415ms)\n✔ triple(-2) returns -6 (0.1572ms)\n✔ triple(0.5) returns 1.5 (0.1599ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 253.4924\n"
+      }
+    ],
+    "conflict": [
+      {
+        "command": [
+          "node",
+          "--test"
+        ],
+        "cwd": "<temporary conflict fixture repository>",
+        "commit": "d359c39e5285a718379077b9b7c05bda64b98879",
+        "exitCode": 0,
+        "passed": true,
+        "output": "✔ zero (1.0128ms)\n✔ negative (0.1308ms)\n✔ positive (0.092ms)\n✔ fraction (0.3636ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 180.6293\n"
+      }
+    ],
+    "lost": [
+      {
+        "command": [
+          "node",
+          "--test"
+        ],
+        "cwd": "<temporary lost fixture repository>",
+        "commit": "61a208f34327dbd6f7493ea9a767f6cbf58f0677",
+        "exitCode": 0,
+        "passed": true,
+        "output": "✔ doubles zero (0.9857ms)\n✔ doubles a negative number (0.3958ms)\n✔ doubles a positive number (0.321ms)\n✔ doubles a fraction (0.3058ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.9191\n"
+      }
+    ],
+    "takeover": [
+      {
+        "command": [
+          "node",
+          "--test"
+        ],
+        "cwd": "<temporary takeover fixture repository>",
+        "commit": "99ad71e7d0d2c88ce34b2c5059ffc881c4c84520",
+        "exitCode": 0,
+        "passed": true,
+        "output": "✔ zero (0.88ms)\n✔ negative (0.3477ms)\n✔ positive (0.2401ms)\n✔ fraction (0.1362ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 187.1475\n"
+      }
+    ]
+  },
+  "scope": "Four identified independent CLI fixture runs only; no global orphan inventory",
+  "processCorrections": [
+    "Transient operation.lock EEXIST; exact lock absent on inspection, same instance serialized start succeeded without deleting a lock",
+    "Initial helper cmd quoting syntax errors retained and corrected; not counted as TDD red",
+    "First commit argument quoting failures corrected by separate successful commits, no amend",
+    "Package copy has no .git; provenance established by supplied commit and matching 32-file manifest"
+  ],
+  "userRuntimeInterventions": 0,
+  "reviewMode": "accepted main self-review; not independent code review"
+}
