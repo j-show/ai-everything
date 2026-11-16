@@ -1,8 +1,8 @@
 # Agent Worker
 
-对外 Agent 名称为 `agent-worker`，资源位于 `agents/agent-worker/`；实现子代理仍名为 `task-worker`。历史运行状态目录 `task-orchestrator/<run_id>/` 与 `refs/heads/task-orchestrator/` 临时分支前缀保持兼容，避免重命名后已有运行无法恢复。脚本入口仍为 `scripts/orchestrator.mjs`。
+对外 Agent 名称为 `agent-worker`，资源位于 `agents/agent-worker/`；实现子代理仍名为 `task-worker`。新任务基于目标分支当前 HEAD 创建 `chore/worktree-<runId>-<taskId>` 分支及独立 worktree。状态目录为 Git common directory 下的 `agent-worker/<runId>/`；工作目录固定为 `<worktreeRoot>/worktree-<runId>-<taskId>`。不再兼容旧布局；已有现场先人工核对处理，不能并行重启同一旧任务。脚本入口仍为 `scripts/orchestrator.mjs`。
 
-把已确认需求拆成任务树，由主代理按依赖调度单任务 worker；worker 在独立分支/worktree 实现、验证和提交，基线变化则 rebase 后再次申报。主代理完成集成、清理与最终 reviewer 自审。脚本使用 Node.js 22+ 和 Git，不调用模型。
+把已确认需求拆成任务树，由主代理按依赖调度单任务 worker；worker 在独立分支/worktree 实现、验证和提交，基线变化则 rebase 后再次申报。主代理独占执行合并回启动时目标分支、集成验证、删除 worktree 和任务分支，以及最终 reviewer 自审；子代理只实现、提交、rebase 和申报。脚本使用 Node.js 22+ 和 Git，不调用模型。
 
 schema 2 增加结构化 brief、生产/消费接口检查、DISPATCHING 预留和独立实例生命周期。主代理先预留，再用宿主创建工具创建并绑定实例，最后发送 START。任务回报区分 DONE、DONE_WITH_CONCERNS、NEEDS_CONTEXT、BLOCKED；观察与回报携带状态版本，旧消息不能覆盖恢复后的新状态。
 
@@ -56,7 +56,7 @@ node agents/agent-worker/scripts/orchestrator.mjs init <repo> <confirmed-tasks.j
 node --test agents/agent-worker/tests/*.test.mjs
 ```
 
-preflight 的 input.json 可为 `{}`。初始化要求目标分支干净、已有提交及任务树确认；运行状态在 Git common directory 下持久化，worktree 默认在目标仓库同级独立目录，可指定已授权位置。只在集成验证通过且 worker 已停止后清理。应用锁可在同机进程已退出时由 resume 恢复，Git 原生锁和无法证明安全的现场保留并报告。外部文件编辑不能由引用锁禁止；脚本核对检测到变化时暂停，不强制覆盖。
+preflight 的 input.json 可为 `{}`。初始化要求目标分支干净、已有提交及任务树确认；运行状态在 Git common directory 下持久化，worktreeRoot 默认是 `<Git common directory>/agent-worker-worktrees`，每个任务使用其中独立的 `worktree-<runId>-<taskId>` 目录。可指定已授权的外部目录，但不能与目标仓库或 Git common directory 互相包含；Git 元数据内部仅放行上述专用根目录。初始化和恢复均校验路径，拒绝符号链接/junction。只在集成验证通过且 worker 已停止后清理。应用锁可在同机进程已退出时由 resume 恢复，Git 原生锁和无法证明安全的现场保留并报告。外部文件编辑不能由引用锁禁止；脚本核对检测到变化时暂停，不强制覆盖。
 
 新任务要求 goal、nonGoals、constraints、verification 和 interfaces 等 brief 字段；接口检查验证生产者、contract 与显式/传递依赖，不能仅凭文件不重叠判定业务独立。完整输入见运行协议。原 schema 1 先只读识别，主代理确认补齐 brief 后用 upgrade-run 备份升级；现存分支、worktree、原 attempt 保留，旧实例从 UNKNOWN 开始核对。
 
@@ -65,3 +65,11 @@ preflight 的 input.json 可为 `{}`。初始化要求目标分支干净、已�
 验证证据必须是本轮真实命令、输出、退出状态与对应 commit；脚本校验结构及 Git 事实，主代理负责判断测试有效性与编号覆盖。测试使用临时 Git 仓库；静态配置检查、脚本测试与 Claude/Codex 真实宿主验收分别报告。
 
 清理会保留含 ignored 私有文件的 worktree，由 worker 或用户确认并处理可再生缓存后重试；Git 忽略规则不是删除授权。创建前中断且尚无分支/目录时，可确认旧 worker 已停止后用 retry 接管；创建到一半或归属不明仍需保护性人工恢复。
+
+并行工作目录示例（runId 相同、taskId 不同）：
+
+```text
+<worktreeRoot>/
+  worktree-<runId>-task-a/
+  worktree-<runId>-task-b/
+```

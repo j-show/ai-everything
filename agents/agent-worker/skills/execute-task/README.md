@@ -9,3 +9,5 @@
 提示“实现任务 brief”进入开发；“基于最新 commit 重新申报”进入 rebase；“接管 attempt”先核对已有现场。缺输入、需求变化、冲突无法解决或测试阻塞时回主代理。覆盖规则见 [公共技能适配](references/development.md)，完整流程见 [SKILL.md](SKILL.md)。
 
 退役后禁止恢复旧授权；每条嵌套命令须完整输出原始结果、排空运行 cell/会话，禁止未登记后台进程，以便主代理从真实宿主日志核验静止状态。
+
+新任务在 `chore/worktree-<runId>-<taskId>` 分支的独立 worktree 开发；目录名为 `worktree-<runId>-<taskId>`，不再兼容旧布局。合并回目标分支及删除 worktree/任务分支仅由主代理执行。

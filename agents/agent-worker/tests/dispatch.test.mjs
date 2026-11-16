@@ -13,7 +13,7 @@ test('reserves before spawn, tolerates early start and binds exactly one instanc
   assert.equal(reserved.status, 'DISPATCHING');
   const early = await execute(repo, 'start-task', { runId: run.id, taskId: 'a', ...identity(reserved) });
   assert.equal(early.status, 'WAITING_FOR_BINDING');
-  assert.equal(git(repo, 'worktree', 'list', '--porcelain').includes('task-orchestrator/'), false);
+  assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n').filter(line => line.startsWith('worktree ')).length, 1);
   await assert.rejects(execute(repo, 'reserve-task', { runId: run.id, taskId: 'a' }), /ready|reserved/);
   const bound = await execute(repo, 'bind-agent', { runId: run.id, taskId: 'a', ...identity(reserved), agentId: 'first' });
   const worker = await execute(repo, 'start-task', { runId: run.id, taskId: 'a', ...identity(bound) });
@@ -68,7 +68,7 @@ test('a bound worker can ask for context before creating a worktree and then sta
 
 test('legacy run upgrades with backup and an unknown instance, preserving attempt and worktree', async t => {
   const repo = fixture(t), run = await init(repo), worker = await start(repo, run.id);
-  const file = path.join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'task-orchestrator', run.id, 'state.json');
+  const file = path.join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'agent-worker', run.id, 'state.json');
   const legacy = JSON.parse(fs.readFileSync(file));
   legacy.schema = 1; delete legacy.tasks.a.agent; delete legacy.tasks.a.reservationId; delete legacy.tasks.a.briefHash;
   const bytes = JSON.stringify(legacy); fs.writeFileSync(file, bytes);

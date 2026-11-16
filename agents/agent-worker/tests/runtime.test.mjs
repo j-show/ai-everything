@@ -36,8 +36,19 @@ test('runs parallel tasks through stale-base rebase, integration verification an
   const { repo } = fixture(t);
   const run = await init(repo, { confirmation: 'user approved tasks', tasks: [task('a'), task('b')] });
   const runId = run.id;
+  const common = git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  assert.equal(run.worktreeRoot, path.join(common, 'agent-worker-worktrees'));
   const a = await startWorker(repo, runId, 'a', 'agent-a');
   const b = await startWorker(repo, runId, 'b', 'agent-b');
+  for (const worker of [a, b]) {
+    assert.equal(path.basename(worker.worktree), `worktree-${runId}-${worker.id}`);
+    assert.equal(worker.branch, `refs/heads/chore/worktree-${runId}-${worker.id}`);
+    assert.equal(git(worker.worktree, 'symbolic-ref', 'HEAD'), worker.branch);
+    assert.equal(git(worker.worktree, 'rev-parse', 'HEAD'), run.initial);
+  }
+  assert.equal(git(repo, 'branch', '--show-current'), 'main');
+  assert.notEqual(a.worktree, b.worktree);
+  assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n').filter(line => line.startsWith('worktree ')).length, 3);
   async function report(worker, reportId) {
     fs.writeFileSync(path.join(worker.worktree, `${worker.id}.txt`), worker.id);
     git(worker.worktree, 'add', '.'); git(worker.worktree, 'commit', '-m', worker.id);
@@ -66,6 +77,8 @@ test('runs parallel tasks through stale-base rebase, integration verification an
   assert.equal(state.tasks.b.status, 'INTEGRATED');
   assert.equal(state.status, 'REVIEW_REQUIRED');
   assert.equal(fs.existsSync(b.worktree), false);
+  assert.equal(git(repo, 'for-each-ref', '--format=%(refname)', a.branch, b.branch), '');
+  assert.equal(git(repo, 'branch', '--show-current'), 'main');
   assert.equal(state.events.length, state.version);
   const finished = await api.execute(repo, 'finish', { runId, reviewMode: 'main-self-review', issuesClosed: true, review: 'All behavior checks and review dispositions verified', evidence: proof(repo, result) });
   assert.equal(finished.status, 'DONE');
@@ -82,6 +95,17 @@ async function readyFixture(t) {
   await api.execute(repo, 'report', report);
   return { repo, run, worker, result, report };
 }
+
+test('rejects a task branch outside the managed naming contract', async t => {
+  const f = await readyFixture(t);
+  const common = git(f.repo, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  const stateFile = path.join(common, 'agent-worker', f.run.id, 'state.json');
+  const state = JSON.parse(fs.readFileSync(stateFile));
+  state.tasks.a.branch = 'refs/heads/unmanaged';
+  fs.writeFileSync(stateFile, JSON.stringify(state));
+  await assert.rejects(api.execute(f.repo, 'resume', { runId: f.run.id }), /Managed resource mismatch/);
+  assert.equal(fs.existsSync(f.worker.worktree), true);
+});
 
 test('duplicate reports are idempotent; stale attempts and reused report ids fail', async t => {
   const f = await readyFixture(t);
@@ -107,7 +131,7 @@ test('resume recognizes committed transactions without replaying integration', a
   const f = await readyFixture(t);
   await api.execute(f.repo, 'integrate', { runId: f.run.id, taskId: 'a' });
   const common = git(f.repo, 'rev-parse', '--path-format=absolute', '--git-common-dir');
-  const stateFile = path.join(common, 'task-orchestrator', f.run.id, 'state.json');
+  const stateFile = path.join(common, 'agent-worker', f.run.id, 'state.json');
   const state = JSON.parse(fs.readFileSync(stateFile));
   state.tasks.a.status = 'MERGING'; // Inject interruption after reference commit but before final snapshot.
   fs.writeFileSync(stateFile, JSON.stringify(state));
@@ -119,7 +143,7 @@ test('resume recognizes committed transactions without replaying integration', a
 test('a live operation lock and an uncommitted user edit block integration safely', async t => {
   const f = await readyFixture(t);
   const common = git(f.repo, 'rev-parse', '--path-format=absolute', '--git-common-dir');
-  const lock = path.join(common, 'task-orchestrator', 'operation.lock');
+  const lock = path.join(common, 'agent-worker', 'operation.lock');
   fs.mkdirSync(lock); fs.writeFileSync(path.join(lock, 'owner.json'), JSON.stringify({ pid: process.pid, hostname: os.hostname() }));
   await assert.rejects(api.execute(f.repo, 'resume', { runId: f.run.id }), /alive/);
   fs.unlinkSync(path.join(lock, 'owner.json')); fs.rmdirSync(lock);
@@ -146,7 +170,7 @@ test('confirmed takeover recovers an interrupted creation intent without touchin
   const worker = await startWorker(repo, run.id, 'a', 'old');
   git(repo, 'worktree', 'remove', worker.worktree);
   git(repo, 'update-ref', '-d', worker.branch, worker.base);
-  const stateFile = path.join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'task-orchestrator', run.id, 'state.json');
+  const stateFile = path.join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'agent-worker', run.id, 'state.json');
   const state = JSON.parse(fs.readFileSync(stateFile));
   state.tasks.a.creation = 'INTENT';
   fs.writeFileSync(stateFile, JSON.stringify(state));
@@ -192,4 +216,19 @@ test('failed validation and stale evidence preserve task resources', async t => 
   await assert.rejects(api.execute(repo, 'report', { runId: run.id, taskId: 'a', ...identity(worker), kind: 'DONE', reportId: 'r', base: worker.base, result: worker.base, evidence: [] }), /evidence|commit|result/i);
   await assert.rejects(cleanup(repo, run.id, 'a'), /validation|cleanup/i);
   assert.equal(fs.existsSync(worker.worktree), true);
+});
+
+ test('worktree root permits only dedicated Git storage or external disjoint directories', async t => {
+  const {repo, root} = fixture(t);
+  const common = git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  for (const worktreeRoot of [repo, root, common, path.join(common, 'objects'), path.join(common, 'worktrees'), path.join(common, 'agent-worker'), path.join(common, 'agent-worker-worktrees', 'nested'), path.join(repo, 'src')]) {
+    await assert.rejects(init(repo, { confirmation: 'yes', tasks: [task('a')], worktreeRoot }), /Worktree root/);
+  }
+  const external = path.join(root, 'external');
+  const run = await init(repo, { confirmation: 'yes', tasks: [task('a')], worktreeRoot: external });
+  assert.equal(run.worktreeRoot, external);
+  const commonState = path.join(common, 'agent-worker', run.id, 'state.json');
+  const state = JSON.parse(fs.readFileSync(commonState)); state.worktreeRoot = common;
+  fs.writeFileSync(commonState, JSON.stringify(state));
+  await assert.rejects(api.execute(repo, 'resume', {runId: run.id}), /Worktree root/);
 });

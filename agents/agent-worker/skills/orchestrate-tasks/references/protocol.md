@@ -1,12 +1,12 @@
 # 运行协议
 
-资源包与主 Agent 已更名为 agent-worker；状态目录与临时分支前缀继续使用 task-orchestrator，兼容历史运行。重命名不迁移已有 worktree、运行记录或分支。
+资源包与主 Agent 已更名为 agent-worker；状态目录统一使用 agent-worker；新任务工作分支固定为 `chore/worktree-<runId>-<taskId>`，基于启动时目标分支的最新 HEAD 创建。工作目录固定为 `<worktreeRoot>/worktree-<runId>-<taskId>`。不再兼容旧状态目录、旧分支或旧工作目录布局；不自动迁移或删除旧现场，须先人工核对处理，避免重新派发仍有活动的旧任务。
 
 命令入口是 `<packageRoot>/scripts/orchestrator.mjs`。所有命令使用 `node <入口绝对路径> <command> <目标仓库绝对路径> [input.json]`；省略文件时 JSON 从 stdin 输入，空 JSON 只适用于 preflight。路径含空格时由调用工具按参数传递。stdout 为 JSON，stderr 为明确失败；退出 0=成功、2=需 rebase、1=阻塞/非法输入。脚本没有模型或子代理 API，代理调度由宿主提供。
 
 ## 初始化与调度
 
-schema 2 的 `init` 输入：`source` 为已确认需求的绝对文件路径；`confirmation` 为任务树及 brief 确认记录；`globalConstraints` 为全局约束数组（可空）；`limit` 默认 3；`tasks` 为任务图；可选 `worktreeRoot` 为已授权、非产品 checkout 内的目录。
+schema 2 的 `init` 输入：`source` 为已确认需求的绝对文件路径；`confirmation` 为任务树及 brief 确认记录；`globalConstraints` 为全局约束数组（可空）；`limit` 默认 3；`tasks` 为任务图；可选 `worktreeRoot` 默认是 `<Git common directory>/agent-worker-worktrees`。也可指定已授权、与产品 checkout 及 Git common directory 均不互相包含的外部目录；Git 内部只允许上述专用根目录，不允许其他元数据目录或该专用根的子目录。初始化及读取运行时重新校验，拒绝符号链接/junction。所有 worker 的 Git/文件命令须显式使用返回 worktree 的 cwd；主工作区 status 不显示这些任务变更，任务自身的 status/add/commit 正常工作。
 
 ```json
 {
@@ -30,7 +30,7 @@ schema 2 的 `init` 输入：`source` 为已确认需求的绝对文件路径；
 }
 ```
 
-group 节点只用于归属，children 用 `parent` 引用；依赖只能指向叶子。files 是字面路径或目录，统一 `/`，不接收 glob、绝对路径、`..` 或 `.git`。init 返回 `id` 作为后续 `runId`。运行元数据在 Git common directory 的 task-orchestrator 目录，包含来源摘要；来源变化后停止沿用原确认。
+group 节点只用于归属，children 用 `parent` 引用；依赖只能指向叶子。files 是字面路径或目录，统一 `/`，不接收 glob、绝对路径、`..` 或 `.git`。init 返回 `id` 作为后续 `runId`。运行元数据在 Git common directory 的 agent-worker 目录，包含来源摘要；来源变化后停止沿用原确认。
 
 `check-plan {tasks}` 校验完整 brief 与接口。接口 provides 项为 `{name,contract}`，consumes 项为 `{from,name,contract}`，消费方须经显式/传递依赖引用生产叶子，name/contract 必须一致；声明匹配不代表实际代码语义已验证。`task-brief {runId,taskId}` 返回完整任务、全局约束、来源、hash 与依赖提交，不携带主会话历史。
 
@@ -61,7 +61,7 @@ evidence 是非空数组，每项包含 `command`（可执行文件及参数数�
 
 集成成功状态为 MERGED_PENDING_VALIDATION。主代理运行集成检查并调用 `record-validation {runId,taskId,evidence}`，通过后状态 CLEANUP_PENDING；失败调用 `block {runId,taskId,reason}`。保留已集成结果和任务资源，暂停后续集成，交给 worker 修复。
 
-`cleanup {runId,taskId}` 要求已有当前实例 STOPPED/FAILED 宿主观察；`workerStopped:true` 不能单独放行。主代理通过真实工具停止实例并记录观察后，脚本再核对提交归属、注册 worktree、分支和干净状态，先移除 worktree，再按预期 SHA 删除分支。失败保留状态，可幂等重试。全部 INTEGRATED 后进入 REVIEW_REQUIRED。
+`cleanup {runId,taskId}` 仅主代理调用；集成回目标分支、删除 worktree 和任务分支均由主代理执行，子代理不得执行这些操作。清理要求已有当前实例 STOPPED/FAILED 宿主观察，或满足下文 Codex RETIRED 日志证明；`workerStopped:true` 不能单独放行。主代理通过真实工具停止实例并记录观察后，脚本再核对提交归属、注册 worktree、分支和干净状态，先移除 worktree，再按预期 SHA 删除分支。失败保留状态，可幂等重试。全部 INTEGRATED 后进入 REVIEW_REQUIRED。
 
 ## 阻塞、恢复、完成
 

@@ -74,9 +74,9 @@ Codex 主会话与自定义子 Agent 声明分开：`main-session.config.toml` �
 
 每次执行生成独立 `run_id`，与需求的 task-id 分开；一个需求可以有多次运行。同一仓库、同一目标分支一次只允许一个活动集成者。初次运行要求普通已提交 Git 分支、干净工作区及暂存区；detached HEAD、未完成的 merge/rebase 或缺少初始提交时说明阻塞。
 
-运行记录保存在 Git common directory 下的 `task-orchestrator/<run_id>/`，通过 Git 查询真实路径，不能假定 `.git` 一定是目录。记录不进入产品版本、不创建子任务需求文档。保存带版本号的状态快照、不可变事件、验证输出与事务日志；写操作先取得应用锁，采用临时文件写入、同步和替换，事件序号与状态版本用来识别不完整写入。记录损坏时保留原件并阻塞，不初始化空账本掩盖问题。
+运行记录保存在 Git common directory 下的 `agent-worker/<runId>/`，通过 Git 查询真实路径，不能假定 `.git` 一定是目录。记录不进入产品版本、不创建子任务需求文档。保存带版本号的状态快照、不可变事件、验证输出与事务日志；写操作先取得应用锁，采用临时文件写入、同步和替换，事件序号与状态版本用来识别不完整写入。记录损坏时保留原件并阻塞，不初始化空账本掩盖问题。
 
-worktree 默认位于目标仓库同级的 `.<repo-name>-task-worktrees/<run_id>/<task_id>/`，可在运行输入中指定其他允许位置。启动时检查实际写权限与父会话允许范围；无权限时回报，不能自行改权限。路径和分支归属写入运行记录，禁止把任意调用方路径直接当清理目标。
+worktreeRoot 默认是 `<Git common directory>/agent-worker-worktrees`，每个任务使用 `<worktreeRoot>/worktree-<runId>-<taskId>`，分支固定为 `chore/worktree-<runId>-<taskId>`，基于目标分支当前 HEAD 创建。Git 元数据内部仅放行该精确专用根目录；自定义外部根须与目标 checkout 及 Git common directory 均不互相包含。初始化及读取运行时复查路径，拒绝符号链接/junction。多个任务各占独立工作目录，所有变更命令以对应 worktree 为 cwd。集成回目标分支、删除 worktree 和任务分支仅由主代理执行。旧布局不自动迁移、删除或接管，须先核对旧现场。启动时检查实际写权限与父会话允许范围；无权限时回报，不能自行改权限。路径和分支归属写入运行记录，禁止把任意调用方路径直接当清理目标。
 
 | 对象 | 必需信息 |
 | --- | --- |
@@ -323,7 +323,7 @@ stateDiagram-v2
 
 ### 14.6 兼容、模块与验证
 
-- 状态升级为 schema 2，继续使用历史 task-orchestrator namespace。schema 1 初次只读识别；主代理补齐/确认 brief 后显式调用 `upgrade-run`，原状态完整备份，再原子保存新版。不得借升级改变原任务 ID、已确认行为、文件范围或依赖。旧 Git 提交、分支、worktree、事务信息和报告历史保留，不清理现场。
+- 状态使用 schema 2 和 `agent-worker` namespace；目录与分支规则统一见第 5 节。schema 1 初次只读识别；主代理补齐/确认 brief 后显式调用 `upgrade-run`，原状态完整备份，再原子保存新版。不得借升级改变原任务 ID、已确认行为、文件范围或依赖。旧 Git 提交、分支、worktree、事务信息和报告历史保留，不清理现场。
 - 迁移时：PENDING 任务保持待预留；尚未结束的旧 attempt 生成一次持久化 reservationId 与已确认 brief 摘要，保留原 attempt 和原 agentId，生命周期先置 UNKNOWN。经宿主核对并向原实例发送带新预留身份的接续消息后，原实例可使用同一 attempt 继续；旧报告只作历史，不当作新版回报重放。已集成任务保留完成结果和历史身份，不伪造其停止观察。
 - 原实例补上下文、修复或 rebase 使用 `resume-task`，身份与 attempt 不变；`retry` 明确变为换实例接管，必须有旧实例终止证据，新建 attempt/reservationId 并绑定新实例后接管原 worktree。旧版仅凭 workerStopped 布尔值并沿用 agentId 的重试入口取消，返回迁移/身份缺失提示。
 - `start-task` 不再承担“隐式首次预留”；旧客户端收到明确的预留/绑定缺失错误。同步 CLI、两平台声明、专用技能、运行协议和 README；公共 Skill 文件不变。
@@ -349,3 +349,15 @@ stateDiagram-v2
 修复后在当前桌面 Codex 原生子代理宿主四场景全部 DONE，已知授权/写入者和测试 worktree 均为 0，8 个测试实例无重复创建，旧 nonce 实际拒绝。完整自动回归 66/66；独立审查覆盖异步 cell/session 排空、历史授权、会话关联与不透明命令结果。真实日志及代码副本 hash 已独立核对。详见 [验收记录](codex-acceptance.md)。
 
 这更新第 14.7 节当时“未执行真实宿主验收”的历史进度；仅当前桌面模式新增通过结论，独立 CLI 修复后复测仍受审批超时影响，Claude 未验收。未修改真实用户配置，不自动创建本仓库分支或提交。
+
+## 16. 当前路径规则入口
+
+目录、分支及归属规则统一见第 5 节和包内[运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md)。此处不另行维护路径副本。
+
+## 17. 路径决策记录（2026-11-16）
+
+用户先指定固定任务分支及工作目录名，随后明确移除旧名称和布局兼容，最终指定 Git common directory 内的专用 worktree 根目录。最终决定已合入第 5 节；此前旧名恢复和仓库同级默认目录的选择均已失效。
+
+## 18. 路径验证记录（2026-11-16）
+
+实际执行 `node --test agents/agent-worker/tests/*.test.mjs`：43/43 通过，0 失败/跳过。默认根断言先红后绿；临时仓库内同时存在两个任务 worktree，完成修改、提交、基线更新/rebase、串行集成和 worktree/分支清理。路径边界测试覆盖元数据目录、产品目录、祖先目录、专用根子目录拒绝，以及外部根和状态篡改复查。语法、Markdown 和 diff 检查通过；未重跑真实模型宿主验收，未部署。这是历史执行记录，本次文档整理不增加运行验收结论。

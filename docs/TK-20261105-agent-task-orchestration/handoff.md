@@ -1,12 +1,12 @@
 # Agent Worker 跨设备开发交接
 
-更新：2026-11-07。此文件是接续开发入口；需求与方案已批准，不需要重新澄清。代码可以迁移，旧设备运行实例及原始验收日志不随 Git 迁移。
+更新：2026-11-16。此文件是接续开发入口；需求与方案已批准，不需要重新澄清。代码可以迁移，旧设备运行实例及原始验收日志不随 Git 迁移。
 
 ## 目标与事实来源
 
 实现兼容 Claude/Codex 声明的 `agent-worker`：拆任务树、按依赖并行派发、每个 worker 独立 worktree 实现并提交、基线变化则反复 rebase/解决冲突/验证后申报，主代理串行集成、清理并完成 reviewer 审查闭环。
 
-按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14、15 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，最新实现与宿主结论以第 15 节及验收记录为准。
+按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，历史宿主结论以第 15 节及验收记录为准。
 
 固定决策：公共技能使用仓库现有技能，其他技能仅属于此 Agent；feature 调用 dev-requirement，bugfix 调用 dev-debug，仅跳过子任务流程文档创建；主代理整体自审闭环；部署暂不处理。用户已授权持续定位、修复、复审、验证，不新增逐轮审批。本仓库不自动创建分支或提交；任务工作分支/worktree 由已批准的编排协议管理。
 
@@ -30,13 +30,14 @@ flowchart LR
 | B1–B37 资源、协议及脚本 | 已实现；schema 2、brief/接口、预留、分类回报、生命周期、并行 worktree 与 Git CAS 集成 |
 | Codex 桌面原生子代理 | 2026-11-06 四临时场景 DONE：并行、绑定边界创建返回丢失、rebase、停止后接管 |
 | 自动回归 | 2026-11-07 交接前重跑完整 66/66，0 失败/跳过；新设备须重跑，不能继承通过结论 |
+| 当前路径调整 | 2026-11-16 Agent 回归 43/43；Git 内默认根下双 worktree 全流程及路径边界通过，未重跑宿主验收或维护脚本回归 |
 | 独立 Codex CLI | 曾验证原生角色加载及部分并行/rebase；修复后完整复测被自动审批超时阻塞，尚未全程通过 |
 | Claude 真实宿主 | 未验收；旧设备当时未找到 CLI，新设备重新探测 |
 | 部署 | 用户明确暂不处理，尚未集成部署器 |
 
 当前不能宣称两平台全面验收完成。需求、设计、代码及已知缺口足以交接；剩余工作主要是宿主验收，发现问题继续按已有需求修复。
 
-最新修复针对 Codex completed/interrupted 线程仍可恢复、无法证明永久关闭的问题。`scripts/lib/codex-retirement.mjs` 核验原始 JSONL 中直接控制器、同根 session、绑定时间窗、真实查询和工具排空，产生 `RETIRED` 授权退役；dispatch/lifecycle/runtime 在清理、释放、接管、集成、完成时复查证明。它不是线程删除，退休实例禁止恢复；原日志变化必须阻塞。回归位于 `tests/retirement.test.mjs`。旧 namespace `task-orchestrator` 为兼容保留，勿仅因改名清除。
+最新修复针对 Codex completed/interrupted 线程仍可恢复、无法证明永久关闭的问题。`scripts/lib/codex-retirement.mjs` 核验原始 JSONL 中直接控制器、同根 session、绑定时间窗、真实查询和工具排空，产生 `RETIRED` 授权退役；dispatch/lifecycle/runtime 在清理、释放、接管、集成、完成时复查证明。它不是线程删除，退休实例禁止恢复；原日志变化必须阻塞。回归位于 `tests/retirement.test.mjs`。路径与主代理集成/清理职责按 proposal.md 第 5 节及运行协议执行；旧布局不再兼容。此前便携摘要的脚本 hash 是历史受测版本，不能用于声称此后代码已通过原生宿主验收。
 
 ## 新设备接续
 

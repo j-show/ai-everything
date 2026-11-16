@@ -17,6 +17,7 @@ hooks/       ── SessionStart 配置与启动脚本
 - 安装清单在 [scripts/init.json](scripts/init.json)，字段为 `{ skill, repo, name, groups }`，由 [scripts/upgrade/init.mjs](scripts/upgrade/init.mjs) 执行。`repo` 与 `name` 可省略。有 `repo` 时执行 `npx skills add <repo> --skill <skill> --agent universal --yes`；无 `repo` 且有 `name` 时执行 `npx skills add <name> --agent universal --yes`；两者都没有则跳过该条。`--agent universal` 且不加 `-g`，只写入当前项目的 `.agents/skills/`。参数选择复用 [download.mjs](scripts/upgrade/download.mjs) 的 `createArgumentParser` 与 `createSourceSelector`。
 - 需求与可选方案由 `grilling-requirement` 维护，ID 为 `<pre-tag>-<YYYYMMDD>-<feature-name>`（默认 TK）。交付前按 `proposal-mode=ask|auto|never` 询问、自动调用 brainstorming 写同目录 proposal.md，或禁止方案；`dev-requirement` 传 DR / auto，`dev-debug` 传 DD / never，只维护后续实现或修复。
 - 技能契约以 `skills/<name>/SKILL.md` 及其 `references/` 为准。
+- Agent Worker 新任务分支为 `chore/worktree-<runId>-<taskId>`，工作目录为 `<worktreeRoot>/worktree-<runId>-<taskId>`，默认 worktreeRoot 为 `<Git common directory>/agent-worker-worktrees`（自定义外部根须与仓库及 Git 元数据互不包含），状态 namespace 为 `agent-worker`，不再兼容旧布局；集成回目标分支和删除 worktree/任务分支仅由主代理执行。
 - Agent Worker 的 RETIRED 表示有原始宿主日志支撑的任务授权退役，不等于线程已删除；禁止退休后恢复旧实例，原日志变更必须阻断清理/接管，真实验收仍只在临时仓库进行。
 - `agents/agent-worker/` 是独立 Agent 资源包，以其 README/运行协议为准，尚未接入部署。schema 2 先预留再创建/绑定，brief 校验接口依赖，分类回报与实例生命周期分开；旧状态显式备份升级，UNKNOWN 不当作停止。改动运行 `node --test agents/agent-worker/tests/*.test.mjs`，Git 写测试只用临时仓库，脚本与宿主验收分开报告。
 - `dev-requirement` / `dev-debug` 只维护依赖的调用参数、返回验收及自身编排覆盖，不复述依赖内部步骤或绑定其步骤号。

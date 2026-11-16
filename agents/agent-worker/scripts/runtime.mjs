@@ -18,11 +18,26 @@ const now = () => new Date().toISOString();
 function context(cwd) {
   const repo = fs.realpathSync(git(cwd, ['rev-parse', '--show-toplevel']));
   const common = git(repo, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
-  return { repo, directory: path.join(common, 'task-orchestrator') };
+  return { repo, common: path.resolve(common), directory: path.join(common, 'agent-worker') };
+}
+
+function validateWorktreeRoot(ctx, root) {
+  requireValue(typeof root === 'string' && path.isAbsolute(root), 'Worktree root must be absolute');
+  assertPlainPath(root);
+  const contains = (parent, child) => {
+    const relative = path.relative(parent, child);
+    return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
+  };
+  const dedicated = path.join(ctx.common, 'agent-worker-worktrees');
+  const external = !contains(ctx.repo, root) && !contains(root, ctx.repo)
+    && !contains(ctx.common, root) && !contains(root, ctx.common);
+  requireValue(path.relative(dedicated, root) === '' || external,
+    'Worktree root must be dedicated Git storage or an external disjoint directory');
 }
 
 function checkRun(ctx, run) {
   requireValue(run.repo === ctx.repo && /^refs\/heads\//.test(run.branch), 'Run repository mismatch');
+  validateWorktreeRoot(ctx, run.worktreeRoot);
   validatePlan(run.plan);
   if (run.schema === 2) validateBriefPlan(run.plan);
   requireValue(run.confirmation && Number.isInteger(run.limit) && run.limit > 0, 'Invalid run confirmation/concurrency');
@@ -32,8 +47,8 @@ function checkRun(ctx, run) {
     identifier(t.id);
     requireValue(taskStates.has(t.status), 'Invalid task state');
     if (t.worktree) {
-      requireValue(t.worktree === path.join(run.worktreeRoot, run.id, t.id)
-        && t.branch === `refs/heads/task-orchestrator/${run.id}/${t.id}`, 'Managed resource mismatch');
+      requireValue(t.worktree === path.join(run.worktreeRoot, `worktree-${run.id}-${t.id}`)
+        && t.branch === `refs/heads/chore/worktree-${run.id}-${t.id}`, 'Managed resource mismatch');
       assertPlainPath(t.worktree);
     }
   }
@@ -57,9 +72,8 @@ function initialize(ctx, input) {
     const old = loadRun(ctx.directory, entry.name);
     requireValue(old.branch !== branch || old.status === 'DONE', 'Target branch already has an active run; use resume');
   }
-  const worktreeRoot = path.resolve(input.worktreeRoot ?? path.join(path.dirname(ctx.repo), `.${path.basename(ctx.repo)}-task-worktrees`));
-  assertPlainPath(worktreeRoot);
-  requireValue(worktreeRoot !== ctx.repo && !worktreeRoot.startsWith(ctx.repo + path.sep), 'Worktrees must be outside the product checkout');
+  const worktreeRoot = path.resolve(input.worktreeRoot ?? path.join(ctx.common, 'agent-worker-worktrees'));
+  validateWorktreeRoot(ctx, worktreeRoot);
   const run = { schema: 2, id: randomUUID(), version: 0, events: [], repo: ctx.repo, branch,
     initial: base, source, confirmation: input.confirmation, limit, worktreeRoot,
     status: 'EXECUTING', created: now(), plan, globalConstraints: strings(input.globalConstraints ?? [], 'global constraints', true),
@@ -86,14 +100,14 @@ function start(ctx, run, input) {
   requireValue(!Object.values(run.tasks).some(x => ['MERGING', 'MERGED_PENDING_VALIDATION', 'RECOVERY_REQUIRED'].includes(x.status)), 'Integration requires verification/recovery');
   requireValue(clean(ctx.repo), 'Target must be clean');
   requireValue(typeof input.agentId === 'string' && input.agentId.trim(), 'Agent id required');
-  const worktree = path.join(run.worktreeRoot, run.id, t.id);
+  const worktree = path.join(run.worktreeRoot, `worktree-${run.id}-${t.id}`);
   assertPlainPath(worktree);
   if (t.takeover && t.worktree && fs.existsSync(worktree)) {
     resourceCheck(run, t); t.status = 'RUNNING'; t.agent = agentState(t.agent, 'ACTIVE', true); t.takeover = false;
     saveRun(ctx.directory, run, 'TASK_TAKEN_OVER', { taskId: t.id }); return t;
   }
   requireValue(!fs.existsSync(worktree), 'Task worktree already exists; recover instead');
-  Object.assign(t, { status: 'RUNNING', creation: 'INTENT', base: head(ctx.repo), worktree, branch: `refs/heads/task-orchestrator/${run.id}/${t.id}` });
+  Object.assign(t, { status: 'RUNNING', creation: 'INTENT', base: head(ctx.repo), worktree, branch: `refs/heads/chore/worktree-${run.id}-${t.id}` });
   saveRun(ctx.directory, run, 'CREATE_WORKTREE_INTENT', { taskId: t.id });
   fs.mkdirSync(path.dirname(worktree), { recursive: true });
   git(ctx.repo, ['worktree', 'add', '-b', t.branch.slice(11), worktree, t.base]);

@@ -8,7 +8,7 @@
 
 ## 环境要求
 
-[Agent Worker](agents/agent-worker/README.md) 提供 Claude/Codex 声明、专用技能及 Node/Git 脚本：brief/接口检查、派发预留、分类回报和独立 worktree 集成。Codex 退役通过原始日志核验后撤销任务授权，不声称删除线程。旧运行须显式迁移，暂未接入部署。验证命令：`node --test agents/agent-worker/tests/*.test.mjs`；[真实宿主验收范围与结果](docs/TK-20261105-agent-task-orchestration/codex-acceptance.md)单独记录；换设备开发先读[交接入口](docs/TK-20261105-agent-task-orchestration/handoff.md)。
+[Agent Worker](agents/agent-worker/README.md) 提供 Claude/Codex 声明、专用技能及 Node/Git 脚本：brief/接口检查、派发预留、分类回报和独立 worktree 集成。Codex 退役通过原始日志核验后撤销任务授权，不声称删除线程。新任务分支为 `chore/worktree-<runId>-<taskId>`，工作目录为 `<worktreeRoot>/worktree-<runId>-<taskId>`，状态目录使用 `agent-worker`；worktreeRoot 默认是 `<Git common directory>/agent-worker-worktrees`，自定义外部根目录须与仓库及 Git 元数据互不包含，不再兼容旧布局；仅主代理集成回目标分支并删除任务 worktree/分支。旧 schema 运行须显式迁移，暂未接入部署。验证命令：`node --test agents/agent-worker/tests/*.test.mjs`；[真实宿主验收范围与结果](docs/TK-20261105-agent-task-orchestration/codex-acceptance.md)单独记录；换设备开发先读[交接入口](docs/TK-20261105-agent-task-orchestration/handoff.md)。
 
 - [Node.js](https://nodejs.org/) **22+**（ES 模块；`scripts/**/*.mjs` 使用 `import` 与现代 `fs` API）
 - 技能和规则升级默认使用 Git 浅层稀疏检出，要求 `PATH` 中有 Git；可通过 `--fetch` 改用 HTTPS 归档下载。
