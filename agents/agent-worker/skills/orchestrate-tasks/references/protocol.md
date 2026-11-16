@@ -34,7 +34,7 @@ group 节点只用于归属，children 用 `parent` 引用；依赖只能指向�
 
 `check-plan {tasks}` 校验完整 brief 与接口。接口 provides 项为 `{name,contract}`，consumes 项为 `{from,name,contract}`，消费方须经显式/传递依赖引用生产叶子，name/contract 必须一致；声明匹配不代表实际代码语义已验证。`task-brief {runId,taskId}` 返回完整任务、全局约束、来源、hash 与依赖提交，不携带主会话历史。
 
-`status {runId}` 返回任务、事件和 ready。主代理先 `reserve-task {runId,taskId}`，原子占容量/文件范围，返回 DISPATCHING、attempt、reservationId、briefHash。之后才调用宿主创建工具；成功返回实例 ID 后，`bind-agent` 携带预留身份及 agentId 绑定，并向同一 worker 发送 START。
+`status {runId}` 返回任务、事件和 ready。主代理先 `reserve-task {runId,taskId}`，原子占容量/文件范围，返回 DISPATCHING、attempt、reservationId、briefHash。之后才调用宿主创建工具，必须显式选择全新上下文（当前 collaboration 指定 `fork_turns="none"`；其他宿主用等效能力），禁止继承父会话历史或依赖默认参数；没有等效能力时在创建前阻塞。只传独立 brief、包根、目标仓库路径和预留身份；成功返回实例 ID 后，`bind-agent` 携带预留身份及 agentId 绑定，并向同一 worker 发送 START。
 
 公共身份字段为 `{runId,taskId,attempt,reservationId,briefHash,agentId}`。worker 用完整身份 `start-task`，返回 worktree、branch、base 和 agent。绑定前的早到 start 可省 agentId，只返回 WAITING_FOR_BINDING，不创建 Git 资源；主代理绑定并恢复同一实例，不能再创建第二个实现者。重复同一绑定幂等，旧预留、复用旧实例或跨任务复用实例拒绝。
 

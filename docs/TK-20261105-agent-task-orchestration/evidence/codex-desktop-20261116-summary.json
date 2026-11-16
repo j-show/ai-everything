@@ -1,0 +1,61 @@
+{
+  "sourceCommit": "7740ecc82248870c60d989cc32325d0319c63670",
+  "host": "Codex desktop native collaboration; explicit worker role; not standalone CLI",
+  "formalRunId": "1ff2e13d-b66b-4bb2-9fe9-275cdc6b01fa",
+  "status": "DONE",
+  "finalFixtureCommit": "4f3d670156b7720a227ef979d52be9d094326ce2",
+  "testsPassed": 8,
+  "testsFailed": 0,
+  "formalRemainingTaskWorktrees": 0,
+  "formalRemainingTaskBranches": 0,
+  "formalActiveLeases": 0,
+  "retiredInstances": 2,
+  "formalSpawnCount": 2,
+  "duplicates": 0,
+  "rebaseSameInstance": true,
+  "rebaseAttempt": 1,
+  "rebaseExecutionVersion": 2,
+  "conflictsOccurred": false,
+  "verifiedCommittedFiles": 32,
+  "workerTraceHashesUnchanged": true,
+  "threadRecordsRetained": true,
+  "globalUnknownOrphans": null,
+  "sourceWorkingTreeClean": true,
+  "realUserConfigurationModified": false,
+  "userInterventions": 0,
+  "exploratoryInheritedRun": {
+    "status": "CLEANUP_PENDING tasks",
+    "worktreesRetained": 2,
+    "unretiredLeases": 2,
+    "cause": "Controller dispatched with inherited context contrary to protocol. Inherited structured output fails raw-log quiescence parser. No bypass.",
+    "runId": "397e8a60-b840-4ad6-a7d7-0886a5d8af1a",
+    "retainedResources": [
+      {
+        "taskId": "a",
+        "branch": "refs/heads/chore/worktree-397e8a60-b840-4ad6-a7d7-0886a5d8af1a-a",
+        "worktreeRelativeToTemporaryRoot": "repo/.git/agent-worker-worktrees/worktree-397e8a60-b840-4ad6-a7d7-0886a5d8af1a-a",
+        "taskStatus": "CLEANUP_PENDING",
+        "agentState": "WAITING",
+        "existsAtDocumentationCheck": true
+      },
+      {
+        "taskId": "b",
+        "branch": "refs/heads/chore/worktree-397e8a60-b840-4ad6-a7d7-0886a5d8af1a-b",
+        "worktreeRelativeToTemporaryRoot": "repo/.git/agent-worker-worktrees/worktree-397e8a60-b840-4ad6-a7d7-0886a5d8af1a-b",
+        "taskStatus": "CLEANUP_PENDING",
+        "agentState": "WAITING",
+        "existsAtDocumentationCheck": true
+      }
+    ]
+  },
+  "controllerCorrections": [
+    "Fresh context required; reran in distinct run",
+    "Windows ESM file URL correction in exploratory workers",
+    "Archive EOL normalized to exact Git blob before GO"
+  ],
+  "workerCorrections": [
+    "CRLF whitespace fixed; fresh a amended only its temporary task commit"
+  ],
+  "temporaryEvidenceRootName": "agent-worker-native-7740ecc-pdxymsy9",
+  "rawEvidenceBundled": false
+}

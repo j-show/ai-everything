@@ -4,13 +4,15 @@
 
 把已确认需求拆成任务树，由主代理按依赖调度单任务 worker；worker 在独立分支/worktree 实现、验证和提交，基线变化则 rebase 后再次申报。主代理独占执行合并回启动时目标分支、集成验证、删除 worktree 和任务分支，以及最终 reviewer 自审；子代理只实现、提交、rebase 和申报。脚本使用 Node.js 22+ 和 Git，不调用模型。
 
-schema 2 增加结构化 brief、生产/消费接口检查、DISPATCHING 预留和独立实例生命周期。主代理先预留，再用宿主创建工具创建并绑定实例，最后发送 START。任务回报区分 DONE、DONE_WITH_CONCERNS、NEEDS_CONTEXT、BLOCKED；观察与回报携带状态版本，旧消息不能覆盖恢复后的新状态。
+schema 2 增加结构化 brief、生产/消费接口检查、DISPATCHING 预留和独立实例生命周期。主代理先预留，再显式以全新上下文创建并绑定实例（当前 collaboration 使用 `fork_turns="none"`，禁止默认继承父历史），最后发送 START。任务回报区分 DONE、DONE_WITH_CONCERNS、NEEDS_CONTEXT、BLOCKED；观察与回报携带状态版本，旧消息不能覆盖恢复后的新状态。
 
 Codex 不能关闭线程时，可在执行静止、工具排空且真实日志证明成立后 `retire-agent` 撤销任务授权为 RETIRED，保留 completed/interrupted 原状态。它不等于线程被删除；后续发现旧实例活动就拒绝清理或接管。具体证据与限制见运行协议。
 
 [真实宿主验收](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance.md)：当前 Codex 桌面原生子代理四个临时场景均 DONE；独立 CLI 与 Claude 的范围限制另列，不以单元测试代替宿主验收。
 
 换设备或接续验收，先读[开发交接](../../docs/TK-20261105-agent-task-orchestration/handoff.md)，其中区分历史结果、新设备检查和不可迁移的运行证据。
+
+[2026-11-16 新路径复验](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)：正式运行 DONE、清理完成；首轮继承上下文失败仍保留两个 worktree 和两个未退役授权，不能宣称全部现场已清理。
 
 ## 入口与使用
 
