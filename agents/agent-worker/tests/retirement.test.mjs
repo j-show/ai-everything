@@ -81,3 +81,65 @@ test('unfinished command sessions and fabricated observations cannot retire', t 
   assert.throws(() => api.verifyQuiescence('/root/a',input), /session/);
   assert.throws(() => api.verifyQuiescence('/root/a',{...input,observationCallId:'invented'}), /observation/);
 });
+
+function structureOutputs(file) {
+  const rows = fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse);
+  for (const row of rows) if (row.payload && 'output' in row.payload) {
+    row.payload.output = [{ type: 'input_text', text: row.payload.output }];
+  }
+  fs.writeFileSync(file, rows.map(JSON.stringify).join('\n') + '\n');
+}
+
+test('structured inherited outputs preserve command envelopes and host observations', t => {
+  const input = fixture(t);
+  fs.appendFileSync(input.workerTrace, [
+    { type: 'custom_tool_call', name: 'exec', call_id: 'inherited', input: 'text(await tools.exec_command({cmd:"node --version"}));' },
+    { type: 'custom_tool_call_output', call_id: 'inherited', output: [
+      { type: 'input_text', text: 'Script completed' },
+      { type: 'text', text: '{"exit_code":0,"output":"v24"}' },
+    ] },
+  ].map(payload => JSON.stringify({ timestamp: '2026-11-06T10:00:03Z', type: 'response_item', payload })).join('\n') + '\n');
+  structureOutputs(input.observerTrace);
+  assert.equal(api.verifyQuiescence('/root/a', input).hostState, 'interrupted');
+});
+
+test('structured output never hides pending cells, shell sessions or unknown formats', t => {
+  const input = fixture(t);
+  fs.appendFileSync(input.workerTrace, JSON.stringify({ timestamp:'2026-11-06T10:00:03Z', type:'response_item', payload:{type:'custom_tool_call_output',call_id:'exec1',output:[{type:'input_text',text:'Script running with cell ID pending-cell'},{type:'input_text',text:'{"session_id":42}'}]}})+'\n');
+  assert.throws(() => api.verifyQuiescence('/root/a', input), /cell|session/i);
+  const rows = fs.readFileSync(input.workerTrace, 'utf8').trim().split('\n').map(JSON.parse);
+  rows.at(-1).payload.output = [{type:'unknown',text:'Script completed {"exit_code":0}'}];
+  fs.writeFileSync(input.workerTrace, rows.map(JSON.stringify).join('\n')+'\n');
+  assert.throws(() => api.verifyQuiescence('/root/a', input), /output|format/i);
+});
+
+test('fork ownership boundary excludes copied parent history but never skips live child work', t => {
+  const input = fixture(t);
+  const rows = fs.readFileSync(input.workerTrace, 'utf8').trim().split('\n').map(JSON.parse);
+  rows[0].payload.forked_from_id = 'observer-id';
+  rows.splice(1, 0,
+    {timestamp:'2026-11-06T10:00:01Z',type:'session_meta',payload:{id:'observer-id'}},
+    {timestamp:'2026-11-06T10:00:01Z',type:'response_item',payload:{type:'function_call',name:'exec_command',call_id:'parent-pending'}},
+    {timestamp:'2026-11-06T10:00:01Z',type:'turn_context',payload:{turn_id:'child-turn'}},
+    {timestamp:'2026-11-06T10:00:01Z',type:'event_msg',payload:{type:'item_completed',thread_id:'worker-id',turn_id:'child-turn',item:{type:'AgentMessage'}}});
+  fs.writeFileSync(input.workerTrace, rows.map(JSON.stringify).join('\n')+'\n');
+  const proof = api.verifyQuiescence('/root/a',input);
+  assert.equal(proof.hostState,'interrupted');
+  assert.equal(api.verifyRetirement(proof), true);
+  fs.appendFileSync(input.workerTrace, JSON.stringify({timestamp:'2026-11-06T10:00:03Z',type:'response_item',payload:{type:'function_call',name:'exec_command',call_id:'child-pending'}})+'\n');
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/pending/i);
+  assert.throws(()=>api.verifyRetirement(proof),/changed/i);
+  fs.writeFileSync(input.workerTrace, rows.filter(r=>r.type!=='turn_context').map(JSON.stringify).join('\n')+'\n');
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/boundary/i);
+});
+
+test('structured shell sessions independently block and drain without an exec cell', t => {
+  const input = fixture(t);
+  const wrap = payload => JSON.stringify({timestamp:'2026-11-06T10:00:03Z',type:'response_item',payload})+'\n';
+  fs.appendFileSync(input.workerTrace, wrap({type:'function_call',name:'exec_command',call_id:'structured-shell',arguments:'{}'})
+    + wrap({type:'function_call_output',call_id:'structured-shell',output:[{type:'output_text',text:'{"session_id":42}'}]}));
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/session/i);
+  fs.appendFileSync(input.workerTrace, wrap({type:'function_call',name:'write_stdin',call_id:'structured-drain',arguments:'{"session_id":42}'})
+    + wrap({type:'function_call_output',call_id:'structured-drain',output:[{type:'input_text',text:'{"exit_code":0}'}]}));
+  assert.equal(api.verifyQuiescence('/root/a',input).hostState,'interrupted');
+});

@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-16",
+  "sourceBaseCommit": "4d687d732d7014f769a51bf08d6ca5b2ce0f861d",
+  "fixUncommittedAtVerification": true,
+  "adapterSha256": "c9c77e1a19cccea48374f73ecba42edbe2a36d02ec0d6624cbe398021062d7ac",
+  "originalRunId": "397e8a60-b840-4ad6-a7d7-0886a5d8af1a",
+  "status": "DONE",
+  "finalFixtureCommit": "57354a120974d642ade20335770ed0050b123301",
+  "originalWorktreesRemaining": 0,
+  "originalTaskBranchesRemaining": 0,
+  "originalUnretiredLeases": 0,
+  "testsPassed": 8,
+  "rawHashesVerified": true,
+  "proofs": [
+    {
+      "taskId": "a",
+      "state": "INTEGRATED",
+      "agentState": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "0b6141172233ee3c2066af2a7ab935c56869f3d8302dd27e0b7c256c4b568d90",
+      "threadDeletionVerified": false
+    },
+    {
+      "taskId": "b",
+      "state": "INTEGRATED",
+      "agentState": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "3623bd6e214d75479285bfbb40a14037163bea137af8758826f1fd33ae674f6f",
+      "threadDeletionVerified": false
+    }
+  ],
+  "realUserConfigurationModified": false,
+  "threadRecordsRetained": true,
+  "globalUnknownOrphans": null,
+  "rawLogsBundled": false,
+  "temporaryRootName": "agent-worker-native-7740ecc-pdxymsy9",
+  "sourceEvidence": [
+    "state-before-recovery.json",
+    "fixed-proof-a.json",
+    "fixed-proof-b.json",
+    "recovered-retire-a.json",
+    "recovered-retire-b.json",
+    "recovered-cleanup-a.json",
+    "recovered-cleanup-b.json",
+    "recovered-finished.json"
+  ],
+  "agentRegression": {
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0
+  },
+  "retirementRegression": {
+    "passed": 10,
+    "failed": 0
+  }
+}

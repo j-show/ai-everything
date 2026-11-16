@@ -12,7 +12,7 @@ Codex 不能关闭线程时，可在执行静止、工具排空且真实日志�
 
 换设备或接续验收，先读[开发交接](../../docs/TK-20261105-agent-task-orchestration/handoff.md)，其中区分历史结果、新设备检查和不可迁移的运行证据。
 
-[2026-11-16 新路径复验](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)：正式运行 DONE、清理完成；首轮继承上下文失败仍保留两个 worktree 和两个未退役授权，不能宣称全部现场已清理。
+[2026-11-16 新路径复验](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)：正式运行 DONE、清理完成；首轮继承上下文失败的两个 worktree 和未退役授权已由[修复版安全恢复](../../docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。适配器解码结构化文本块，并核对 fork 的原生线程/turn 边界；不跳过本线程未完成工作，仍核验整份原日志 hash。
 
 ## 入口与使用
 

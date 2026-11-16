@@ -14,6 +14,28 @@ function readTrace(file) {
   return { sha256: hash(bytes), rows };
 }
 
+/** Decode host text blocks without coercing structured output into object labels. */
+function outputText(output) {
+  if (typeof output === 'string') return output;
+  requireValue(Array.isArray(output) && output.length > 0, 'Unsupported host output format');
+  return output.map(block => {
+    requireValue(block && ['text', 'input_text', 'output_text'].includes(block.type)
+      && typeof block.text === 'string', 'Unsupported host output block format');
+    return block.text;
+  }).join('\n');
+}
+
+/** Fork history is re-timestamped on copy; identify execution by native thread/turn ownership. */
+function executionRows(rows, meta) {
+  if (!meta.forked_from_id) return rows;
+  requireValue(meta.forked_from_id === meta.parent_thread_id, 'Ambiguous fork controller identity');
+  const turns = new Set(rows.filter(row => row.type === 'event_msg'
+    && row.payload?.thread_id === meta.id && row.payload?.turn_id).map(row => row.payload.turn_id));
+  const boundary = rows.findIndex(row => row.type === 'turn_context' && turns.has(row.payload?.turn_id));
+  requireValue(boundary >= 0, 'Child execution boundary missing; retirement refused');
+  return rows.slice(boundary);
+}
+
 /** Verify quiescence; this does NOT assert that the host thread was deleted. */
 export function verifyQuiescence(agentId, input) {
   const worker = readTrace(input.workerTrace), observer = readTrace(input.observerTrace);
@@ -29,17 +51,18 @@ export function verifyQuiescence(agentId, input) {
     && r.payload.call_id === input.observationCallId && r.payload.name === 'list_agents');
   const result = observer.rows.find(r => r.payload?.type === 'function_call_output' && r.payload.call_id === input.observationCallId);
   requireValue(call && result, 'Actual host list observation call/result required');
-  const entry = JSON.parse(result.payload.output).agents?.find(a => a.agent_name === agentId);
+  const entry = JSON.parse(outputText(result.payload.output)).agents?.find(a => a.agent_name === agentId);
   const state = typeof entry?.agent_status === 'object' && entry.agent_status?.completed !== undefined ? 'completed' : entry?.agent_status;
   requireValue(['completed', 'interrupted'].includes(state), 'Host does not attest a quiescent execution');
   const pending = new Set(), cells = new Set(), sessions = new Set(), calls = new Map(), origins=new Map();
   const native=new Map();
-  for(const row of worker.rows) {
+  const activeRows = executionRows(worker.rows, meta);
+  for(const row of activeRows) {
     const p=row.payload,item=p?.item;
     if(row.type==='event_msg' && p.thread_id===meta.id && item?.type==='CommandExecution') native.set(item.id,{...item,started:p.started_at_ms});
   }
   let last = Date.parse(meta.timestamp ?? worker.rows[0].timestamp);
-  for (const row of worker.rows) {
+  for (const row of activeRows) {
     const at = Date.parse(row.timestamp);
     if (Number.isFinite(at) && at < created) continue;
     if (Number.isFinite(at)) last = Math.max(last, at);
@@ -48,7 +71,7 @@ export function verifyQuiescence(agentId, input) {
     if (['function_call', 'custom_tool_call'].includes(p.type)) { pending.add(p.call_id); calls.set(p.call_id,{...p,started:at}); }
     if (['function_call_output', 'custom_tool_call_output'].includes(p.type)) {
       pending.delete(p.call_id);
-      const text = String(p.output).replace(/\\+"/g, '"');
+      const text = outputText(p.output).replace(/\\+"/g, '"');
       const parent = calls.get(p.call_id); let args = {};
       try { args = JSON.parse(parent?.arguments ?? '{}'); } catch { /* Opaque arguments cannot prove draining. */ }
       const effective=parent?.name==='wait' ? (origins.get(args.cell_id)??parent) : parent;
