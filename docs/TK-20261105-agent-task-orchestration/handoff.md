@@ -39,6 +39,10 @@ flowchart LR
 
 最新修复针对 Codex completed/interrupted 线程仍可恢复、无法证明永久关闭的问题。`scripts/lib/codex-retirement.mjs` 核验原始 JSONL 中直接控制器、同根 session、绑定时间窗、真实查询和工具排空，产生 `RETIRED` 授权退役；dispatch/lifecycle/runtime 在清理、释放、接管、集成、完成时复查证明。它不是线程删除，退休实例禁止恢复；原日志变化必须阻塞。回归位于 `tests/retirement.test.mjs`。路径与主代理集成/清理职责按 proposal.md 第 5 节及运行协议执行；旧布局不再兼容。此前便携摘要的脚本 hash 是历史受测版本，不能用于声称此后代码已通过原生宿主验收。
 
+## 最新退役恢复
+
+提交 228c5e5 的后续真实验收曾有一个 b 任务因前置脚本失败而无法退役；现已用未提交修复经真实日志核验、安全 cleanup，原运行 DONE，任务 worktree/分支/授权均为 0，见[后续恢复记录](codex-predispatch-recovery-20261116.md)。原提交失败事实保留，不能将修复后的成功外推为该提交本身通过。
+
 ## 当前遗留现场与派发约束
 
 创建 worker 必须显式使用全新上下文；当前工具为 `fork_turns="none"`，不得沿用默认继承。原实例 rebase 继续恢复同一实例，退休后禁止恢复。首轮 run `397e8a60-b840-4ad6-a7d7-0886a5d8af1a` 的两个遗留 worktree/任务授权已由修复版通过真实退役与 cleanup 清理，原 run DONE，见[恢复记录](codex-recovery-20261116.md)。此前未清理计数保留为历史快照，不能覆盖恢复后的状态。缺原日志、目录或宿主证明时保持阻塞，不强制清理。

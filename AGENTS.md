@@ -19,6 +19,7 @@ hooks/       ── SessionStart 配置与启动脚本
 - 技能契约以 `skills/<name>/SKILL.md` 及其 `references/` 为准。
 - Agent Worker 新任务分支为 `chore/worktree-<runId>-<taskId>`，工作目录为 `<worktreeRoot>/worktree-<runId>-<taskId>`，默认 worktreeRoot 为 `<Git common directory>/agent-worker-worktrees`（自定义外部根须与仓库及 Git 元数据互不包含），状态 namespace 为 `agent-worker`，不再兼容旧布局；集成回目标分支和删除 worktree/任务分支仅由主代理执行。
 - Agent Worker 创建子代理须显式使用全新上下文（collaboration 为 `fork_turns="none"`）；2026-11-16 首轮失败的两个遗留 worktree 已经修复版实际退役/清理，接续前读[恢复记录](docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)，旧未清理计数仅是历史快照。
+- 退役适配器仅对宿主末尾顶层错误、精确源码位置和受限数据准备前缀证明命令未调用；动态或不明确失败仍阻断。[后续恢复记录](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)中的原运行已 DONE，零遗留计数仅覆盖该运行。
 - Agent Worker 的 RETIRED 表示有原始宿主日志支撑的任务授权退役，不等于线程已删除；禁止退休后恢复旧实例，原日志变更必须阻断清理/接管，真实验收仍只在临时仓库进行。
 - `agents/agent-worker/` 是独立 Agent 资源包，以其 README/运行协议为准，尚未接入部署。schema 2 先预留再创建/绑定，brief 校验接口依赖，分类回报与实例生命周期分开；旧状态显式备份升级，UNKNOWN 不当作停止。改动运行 `node --test agents/agent-worker/tests/*.test.mjs`，Git 写测试只用临时仓库，脚本与宿主验收分开报告。
 - `dev-requirement` / `dev-debug` 只维护依赖的调用参数、返回验收及自身编排覆盖，不复述依赖内部步骤或绑定其步骤号。

@@ -14,6 +14,8 @@ Codex 不能关闭线程时，可在执行静止、工具排空且真实日志�
 
 [2026-11-16 新路径复验](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)：正式运行 DONE、清理完成；首轮继承上下文失败的两个 worktree 和未退役授权已由[修复版安全恢复](../../docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。适配器解码结构化文本块，并核对 fork 的原生线程/turn 边界；不跳过本线程未完成工作，仍核验整份原日志 hash。
 
+[未执行命令误判恢复](../../docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)：顶层前置失败只有在宿主错误区段、源码位置及受限 const 数据准备可证明时才放行；未知语法、已访问工具或动态路径仍阻断。本次遗留 b 已通过正式退役/cleanup 恢复为 DONE。
+
 ## 入口与使用
 
 Claude 与 Codex 声明分别在 `claude/` 和 `codex/`。本包尚未接入仓库部署器，资源存在不代表宿主已发现。按宿主原生方式加载声明，并在提示中传入 `packageRoot` 的绝对路径与目标仓库路径；本次交付不自动安装或改用户配置。

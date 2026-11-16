@@ -143,3 +143,73 @@ test('structured shell sessions independently block and drain without an exec ce
     + wrap({type:'function_call_output',call_id:'structured-drain',output:[{type:'input_text',text:'{"exit_code":0}'}]}));
   assert.equal(api.verifyQuiescence('/root/a',input).hostState,'interrupted');
 });
+
+function appendFailedExec(input, source, output) {
+  const rows = [
+    { type:'custom_tool_call',name:'exec',call_id:'failed-exec',input:source },
+    { type:'custom_tool_call_output',call_id:'failed-exec',output },
+  ].map(payload=>JSON.stringify({timestamp:'2026-11-06T10:00:03Z',type:'response_item',payload}));
+  fs.appendFileSync(input.workerTrace,rows.join('\n')+'\n');
+}
+const failedBtoa = 'Script failed\nWall time 0.0 seconds\nOutput:\n\nScript error:\nReferenceError: btoa is not defined\n    at exec_main.mjs:1:15';
+
+test('top-level ReferenceError before any tool entry does not invent a running command', t => {
+  const input=fixture(t);
+  appendFailedExec(input,'const encoded=btoa("payload");text(await tools.exec_command({cmd:"node --version"}));',failedBtoa);
+  const proof=api.verifyQuiescence('/root/a',input);
+  assert.equal(proof.hostState,'interrupted');
+  assert.equal(api.verifyRetirement(proof),true);
+});
+
+test('failed exec still refuses prior tool access, dynamic evaluation and ambiguous error locations', t => {
+  const sources=[
+    'tools.exec_command({cmd:"slow"});const encoded=btoa("x");',
+    'eval("launch()");const encoded=btoa("x");tools.exec_command({});',
+  ];
+  for(const source of sources) {
+    const input=fixture(t);const offset=source.indexOf('btoa')+1;
+    appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+offset));
+    assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+  }
+  for(const output of [failedBtoa.replace('1:15','1:14'),failedBtoa.replace('Script failed','Script completed'),failedBtoa.replace('at exec_main.mjs:1:15','at nested (exec_main.mjs:1:15)')]) {
+    const input=fixture(t);appendFailedExec(input,'const encoded=btoa("x");tools.exec_command({});',output);
+    assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+  }
+});
+
+test('pre-dispatch proof rejects hoisted launchers and source locations inside literals', t => {
+  const input=fixture(t);const source='launch();const encoded=btoa("x");function launch(){tools.exec_command({cmd:"slow"});}';
+  appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+(source.indexOf('btoa')+1)));
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+  const other=fixture(t);
+  appendFailedExec(other,'text("btoa(");tools.exec_command({cmd:"slow"});',failedBtoa.replace('1:15','1:7'));
+  assert.throws(()=>api.verifyQuiescence('/root/a',other),/opaque/i);
+});
+
+test('data preparation with safe template interpolation permits pre-dispatch proof', t => {
+  const input=fixture(t);
+  const source=['const data=load("saved");', 'const script=`import {writeFileSync} from "node:fs";${JSON.stringify(data)}`;', 'const encoded=btoa(script);text(await tools.exec_command({}));'].join('\n');
+  appendFailedExec(input,source,failedBtoa.replace('1:15','3:15'));
+  assert.equal(api.verifyQuiescence('/root/a',input).hostState,'interrupted');
+});
+
+test('pre-dispatch proof refuses tagged templates that can execute computed callables', t => {
+  const input=fixture(t);
+  const source='[]["filter"]["con"+"structor"]`return tools.exec_command({cmd:"slow"})```;const encoded=btoa("x");tools.exec_command({});';
+  appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+(source.indexOf('btoa')+1)));
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+});
+
+test('pre-dispatch proof rejects mutation of its allowlisted JSON helper', t => {
+  const input=fixture(t);
+  const source='JSON.stringify=[]["filter"]["con"+"structor"];const o={toString:JSON.stringify("tools.exec_command({cmd:123});return 0")};""+o;const encoded=btoa("x");tools.exec_command({});';
+  appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+(source.indexOf('btoa')+1)));
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+});
+
+test('pre-dispatch proof never confuses object member JSON with trusted global JSON', t => {
+  const input=fixture(t);
+  const source='const a={JSON:{stringify:[]["filter"]["con"+"structor"]}};const o={toString:a.JSON.stringify("tools.exec_command({cmd:123});return 0")};const s=""+o;const encoded=btoa("x");tools.exec_command({});';
+  appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+(source.indexOf('btoa')+1)));
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+});

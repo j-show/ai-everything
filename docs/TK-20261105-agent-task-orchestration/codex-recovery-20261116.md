@@ -28,3 +28,5 @@ fork 历史复制时会重新赋时间戳，不能仅按创建时间过滤父历
 新增回归先红后绿：结构化输出解码、fork 归属边界；未知格式、pending call/cell/session、边界缺失和退休后日志变化仍阻塞。独立静态审查未发现 P0–P3，未独立运行测试或核验宿主日志；主代理实际运行和原日志核验另列。补测独立结构化 session 的阻塞/排空及 fork 日志变更。
 
 临时根仍为 agent-worker-native-7740ecc-pdxymsy9，recovered-*.json、fixed-proof-*.json、recovered-finished.json 和备份保留。仓库仅保存便携摘要，不纳入原始用户日志；摘要不能替代后续实时退役证明。全新上下文派发约束继续有效，本修复不授权默认继承父历史。
+
+后续[前置失败误判修复与真实恢复](codex-predispatch-recovery-20261116.md)：另一个运行中 b 的单个遗留 worktree/分支/授权经保守证明、真实退役与 cleanup 清理，原 run DONE；不改变本文此前历史证据的版本范围。

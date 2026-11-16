@@ -36,6 +36,99 @@ function executionRows(rows, meta) {
   return rows.slice(boundary);
 }
 
+/** Accept only data preparation and serializable load/JSON calls before a failed dispatch. */
+function dataTokens(source) {
+  const tokens = [];
+  for (let i = 0; i < source.length;) {
+    const ch = source[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '"' || ch === "'") {
+      const quote = ch; i++; let closed = false;
+      while (i < source.length) {
+        if (source[i] === '\\') { i += 2; continue; }
+        if (source[i++] === quote) { closed = true; break; }
+      }
+      if (!closed) return null;
+      tokens.push('0'); continue;
+    }
+    if (ch === '`') {
+      if (tokens.length && !['=', ':', ',', '[', '(', '?'].includes(tokens.at(-1))) return null;
+      i++; let body = '', closed = false;
+      while (i < source.length) {
+        if (source[i] === '\\') { body += source.slice(i, i + 2); i += 2; continue; }
+        if (source[i] === '`') { i++; closed = true; break; }
+        body += source[i++];
+      }
+      if (!closed) return null;
+      const interpolations = [...body.matchAll(/\$\{([^{}]*)\}/g)];
+      if (body.replace(/\$\{([^{}]*)\}/g, '').includes('${')
+        || interpolations.some(match => !dataExpression(dataTokens(match[1])))) return null;
+      tokens.push('0'); continue;
+    }
+    const word = source.slice(i).match(/^[A-Za-z_$][\w$]*/)?.[0];
+    if (word) {
+      if (/^(tools|eval|Function|constructor|import|require|globalThis|global|window|self|this|Proxy|Reflect|Object|with|await|yield|async|function|class|arguments|setTimeout|setInterval|queueMicrotask|get|set|return|throw|new)$/.test(word)) return null;
+      tokens.push(word); i += word.length; continue;
+    }
+    if (source.startsWith('===', i)) { tokens.push('==='); i += 3; continue; }
+    if (!/[0-9.,:;=!?+*%<>&|()\[\]{}-]/.test(ch)) return null;
+    if (ch === '(' && tokens.length) {
+      const previous = tokens.at(-1);
+      if (/^[A-Za-z_$]/.test(previous) || previous === ')' || previous === ']') {
+        const json = tokens.slice(-3).join('') === 'JSON.stringify' && tokens.at(-4) !== '.';
+        const load = previous === 'load' && tokens.at(-2) !== '.';
+        if (!json && !load) return null;
+      }
+    }
+    tokens.push(ch); i++;
+  }
+  return tokens;
+}
+
+function dataExpression(tokens) {
+  return tokens && tokens.length > 0 && !tokens.some(token => token === '=' || token === ';');
+}
+
+/** The prefix consists exclusively of const data declarations, with no builtin reassignment. */
+function dataOnlyPrefix(source) {
+  const tokens = dataTokens(source);
+  if (!tokens) return false;
+  const declarations = []; let start = 0; const stack = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (['(', '[', '{'].includes(token)) stack.push(token);
+    else if ([')', ']', '}'].includes(token)) {
+      if (stack.pop() !== {')':'(',']':'[','}':'{'}[token]) return false;
+    } else if (token === ';' && stack.length === 0) { declarations.push(tokens.slice(start, i)); start = i + 1; }
+  }
+  if (stack.length) return false;
+  declarations.push(tokens.slice(start));
+  const names = new Set();
+  return declarations.every((decl, index) => {
+    const [keyword, name, equals, ...expression] = decl;
+    if (keyword !== 'const' || !/^[A-Za-z_$][\w$]*$/.test(name ?? '') || equals !== '='
+      || ['JSON', 'load'].includes(name) || names.has(name)) return false;
+    names.add(name);
+    return expression.length ? dataExpression(expression) : index === declarations.length - 1;
+  });
+}
+
+/** Prove a narrow top-level pre-dispatch failure; never execute the logged source. */
+function preDispatchFailure(call, text) {
+  if (call?.name !== 'exec' || typeof call.input !== 'string' || !/^Script failed\r?\n/.test(text)) return false;
+  // A later hoisted callable must not turn an earlier innocent-looking call into dispatch.
+  if (/\bfunction\b|=>/.test(call.input)) return false;
+  const error = text.match(/\nScript error:\r?\nReferenceError: ([A-Za-z_$][\w$]*) is not defined\r?\n\s+at exec_main\.mjs:(\d+):(\d+)\s*$/);
+  if (!error) return false;
+  const [, name, line, column] = error;
+  const lines = call.input.split('\n');
+  const row = Number(line) - 1, col = Number(column) - 1;
+  if (row < 0 || row >= lines.length || col < 0 || col >= lines[row].length) return false;
+  const offset = lines.slice(0, row).reduce((sum, value) => sum + value.length + 1, 0) + col;
+  if (!call.input.slice(offset).startsWith(name + '(')) return false;
+  return dataOnlyPrefix(call.input.slice(0, offset));
+}
+
 /** Verify quiescence; this does NOT assert that the host thread was deleted. */
 export function verifyQuiescence(agentId, input) {
   const worker = readTrace(input.workerTrace), observer = readTrace(input.observerTrace);
@@ -89,7 +182,9 @@ export function verifyQuiescence(agentId, input) {
         if(count && !running) {
           const envelopes=[...text.matchAll(/["']?exit_code["']?\s*:\s*(?:null|-?\d+)|["']?session_id["']?\s*:\s*\d+/g)].length;
           const commands=[...native.values()].filter(c=>c.started>=effective.started && c.started<=at && ['completed','failed'].includes(c.status) && Number.isInteger(c.exit_code));
-          requireValue(envelopes>=count || commands.length>=count,'Opaque nested command results cannot prove draining');
+          const launched = [...native.values()].some(c => c.started >= effective.started && c.started <= at);
+          const failedBeforeDispatch = parent?.name === 'exec' && !launched && preDispatchFailure(parent, text);
+          requireValue(envelopes>=count || commands.length>=count || failedBeforeDispatch,'Opaque nested command results cannot prove draining');
         }
       }
       if (Number.isInteger(target) && /["']?exit_code["']?\s*:\s*-?\d+/.test(text)

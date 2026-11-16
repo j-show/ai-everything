@@ -1,0 +1,47 @@
+{
+  "sourceBaseCommit": "228c5e5ccb834144f9f957a9dd39652f0fc98bc7",
+  "fixUncommittedAtVerification": true,
+  "adapterSha256": "9acc000a114c44afb2d924f8f13af683e31500004fbec7f2711d6badf407b1e1",
+  "runId": "6ce27b1c-0cc0-47e2-b096-6ae36c2fbadb",
+  "status": "DONE",
+  "finalFixtureCommit": "f86015ee30160cecc0f86d2d51c286c1a52fe64f",
+  "remainingTaskWorktrees": 0,
+  "remainingTaskBranches": 0,
+  "unretiredLeases": 0,
+  "originalFailedTaskId": "b",
+  "fixedFailureCallId": "call_4d03f73ee4144ca5a3ec5275620cee56",
+  "realHostFixtureTests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "retirementRegression": {
+    "passed": 17,
+    "failed": 0
+  },
+  "proofs": [
+    {
+      "taskId": "a",
+      "taskState": "INTEGRATED",
+      "agentState": "RETIRED",
+      "workerSha256": "8fdc735e10ddbb030c749156917713edd8e87a12440f15cb77b219e51b939287",
+      "rawHostState": "completed"
+    },
+    {
+      "taskId": "b",
+      "taskState": "INTEGRATED",
+      "agentState": "RETIRED",
+      "workerSha256": "3f8e9a09f9954c323fd8ce3c5ce8ab8eb014f05e6698c528ded6fd53c2c1caa6",
+      "rawHostState": "completed"
+    }
+  ],
+  "realUserConfigurationModified": false,
+  "threadRecordsRetained": true,
+  "globalUnknownOrphans": null,
+  "rawLogsBundled": false,
+  "temporaryRootName": "agent-worker-native-228c5e5-2mqxfq62",
+  "agentRegression": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0
+  }
+}
