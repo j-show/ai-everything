@@ -1,0 +1,140 @@
+{
+  "sourceBaseCommit": "390960a52501aa6ab9f58f744576d3d249d34e10",
+  "recoveryAdapterSha256": "0445bbad38e88121560a2dfaab510824e2c941c907a99f63aec4749ad7496021",
+  "fixUncommittedAtVerification": true,
+  "overall": "DONE",
+  "cases": {
+    "conflict": {
+      "runId": "b85cbbb0-5867-4deb-b4bd-2d54b76b65cf",
+      "status": "DONE",
+      "taskState": "INTEGRATED",
+      "agentState": "RETIRED",
+      "attempt": 1,
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "mainCommit": "04a650fce0b2869feef2c74c7feb01936350a6da",
+      "finalEvidence": [
+        {
+          "command": [
+            "node",
+            "--test"
+          ],
+          "cwd": "<temporary conflict fixture repository>",
+          "commit": "04a650fce0b2869feef2c74c7feb01936350a6da",
+          "exitCode": 0,
+          "passed": true,
+          "output": "✔ doubles zero (0.7429ms)\n✔ doubles negative (0.1021ms)\n✔ doubles positive (0.09ms)\n✔ doubles fraction (0.0832ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 195.6429\n"
+        }
+      ],
+      "workerSha256": "6e96793972ed056062042fe7c306832712c29a0fd9b354d0a2397d9dd6aa1b07",
+      "history": []
+    },
+    "lost": {
+      "runId": "f803bc88-4b97-4cab-bc40-6c9bfca7dd79",
+      "status": "DONE",
+      "taskState": "INTEGRATED",
+      "agentState": "RETIRED",
+      "attempt": 1,
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "mainCommit": "030f4489e29d4c7a31fc112cc8956a93ecc3aa72",
+      "finalEvidence": [
+        {
+          "command": [
+            "node",
+            "--test"
+          ],
+          "cwd": "<temporary lost fixture repository>",
+          "commit": "030f4489e29d4c7a31fc112cc8956a93ecc3aa72",
+          "exitCode": 0,
+          "passed": true,
+          "output": "✔ doubles zero (0.852ms)\n✔ doubles negative (0.5686ms)\n✔ doubles positive (0.1393ms)\n✔ doubles fraction (0.1462ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 152.1032\n"
+        }
+      ],
+      "workerSha256": "725a21c4ec4af1c0fdb1307655145104043340d5d76502e47df688e062a2b7dd",
+      "history": []
+    },
+    "takeover": {
+      "runId": "49115fca-76d2-4725-a3a1-d76ece0a7143",
+      "status": "DONE",
+      "taskState": "INTEGRATED",
+      "agentState": "RETIRED",
+      "attempt": 2,
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0,
+      "mainCommit": "bb156e778a0ce0191286de7339ae06f8d578e4d0",
+      "finalEvidence": [
+        {
+          "command": [
+            "node",
+            "--test"
+          ],
+          "cwd": "<temporary takeover fixture repository>",
+          "commit": "bb156e778a0ce0191286de7339ae06f8d578e4d0",
+          "exitCode": 0,
+          "passed": true,
+          "output": "✔ double handles zero (0.8141ms)\n✔ double handles negative (0.1132ms)\n✔ double handles positive (0.0945ms)\n✔ double handles fraction (0.0728ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.6415\n"
+        }
+      ],
+      "workerSha256": "023049a2f8226732927a0d53f06c432db5d7a55c104c3923624ab5d9f489a681",
+      "history": [
+        {
+          "attempt": 1,
+          "agentState": "RETIRED",
+          "workerSha256": "02f6724452642e1b2a8262fbd7f30010681b60f3bd8d6b2462b86a1c5dc95ba6"
+        }
+      ]
+    }
+  },
+  "totals": {
+    "taskWorktrees": 0,
+    "taskBranches": 0,
+    "unretiredAuthorizations": 0
+  },
+  "realUserConfigModified": false,
+  "claude": "user-deferred; not exercised",
+  "threadRecordsRetained": true,
+  "unknownGlobalOrphans": null,
+  "cliVersion": "0.169.0-alpha.11.1",
+  "regression": {
+    "passed": 61,
+    "failed": 0,
+    "skipped": 0
+  },
+  "retirementRegression": {
+    "passed": 24,
+    "failed": 0
+  },
+  "originalAcceptance": "NOT_ALL_DONE: conflict retirement refused",
+  "temporaryEvidenceRootName": "agent-worker-cli-edgecases-nhk167um",
+  "rawLogsBundled": false,
+  "temporaryAuthCopyRemoved": true,
+  "finalIndependentCounts": {
+    "conflict": {
+      "runId": "b85cbbb0-5867-4deb-b4bd-2d54b76b65cf",
+      "status": "DONE",
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0
+    },
+    "lost": {
+      "runId": "f803bc88-4b97-4cab-bc40-6c9bfca7dd79",
+      "status": "DONE",
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0
+    },
+    "takeover": {
+      "runId": "49115fca-76d2-4725-a3a1-d76ece0a7143",
+      "status": "DONE",
+      "taskWorktrees": 0,
+      "taskBranches": 0,
+      "unretiredAuthorizations": 0
+    }
+  },
+  "retirementProofsHashRechecked": 4,
+  "cliRecoveryExitCode": 0
+}

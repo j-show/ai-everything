@@ -79,6 +79,8 @@ evidence 是非空数组，每项包含 `command`（可执行文件及参数数�
 
 Codex 必须保留原始 JSONL 会话记录；不使用缺少父会话记录的 ephemeral 模式验证此路径。运行 cell 通过真实 wait 完成，shell session 通过实际轮询终态或同线程 CommandExecution 终态核对；外层 Script completed 本身不足以证明嵌套命令排空。worker 须完整输出嵌套结果，不透明动态执行、无法关联的后台工作一律保留为阻塞。若列表遗漏尚未退役的已知实例，可恢复同一实例做“无工具、无文件操作、只回复 QUIESCENT”的检查，再由直接创建者查询；不得重新创建同一任务或恢复已 RETIRED 实例。
 
+进程创建前的审批拒绝只在宿主Script failed末尾为明确CreateProcess Rejected、且完整exec源码是受限顺序 `text(await tools.exec_command(DATA_OBJECT));` 时计为一次未启动请求；其他调用仍须完成证据，已有native/cell/session不因此放行。未知或伪造形态拒绝，策略原因不作为命令结果解析。此证据不是执行授权，不重试或绕过被拒命令。
+
 实例状态是 CREATED、ACTIVE、WAITING、STOP_REQUESTED、STOPPED、FAILED、UNKNOWN。worker 的 `heartbeat` 只记进度，不证明已停止，也不把 UNKNOWN 变成 ACTIVE；主代理发现超时用 dispatch-uncertain 记录未知，禁止因失联自动重派。等待 rebase 的 WAITING 仍占实例容量；BLOCKED 且实例已终止才释放容量，但保留文件范围。
 
 `block` 保存真实阻塞，禁止对 DISPATCHING 使用，以免创建仍在途却释放容量。`resume-task` 携当前身份及 resolution 恢复已知原实例，保持 attempt；不能恢复 UNKNOWN/终止实例。`retry` 仅用于换人，须当前身份、旧实例终止观察及新 resolution，产生新 attempt/预留，再创建并绑定全新实例，经 start-task 接管原 worktree。既有修改与失败计数保留；创建 INTENT 中断且尚无目录/分支时可重建，归属不明则保留现场。无新依据不反复 retry。

@@ -22,6 +22,7 @@ hooks/       ── SessionStart 配置与启动脚本
 - 退役适配器仅对宿主末尾顶层错误、精确源码位置和受限数据准备前缀证明命令未调用；动态或不明确失败仍阻断。[后续恢复记录](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)中的原运行已 DONE，零遗留计数仅覆盖该运行。
 - 桌面宿主已提交版本验收见 [addef8c 复验](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)：本轮 DONE、任务 worktree/分支/未退役授权均为 0；该范围不替代独立 CLI/Claude 或其他运行的验收。
 - 独立 CLI [验收记录](docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md)为0.169.0-alpha.11.1 / 104824e的辅助通过：DONE、零任务资源遗留；不得与桌面结果混算或省略转义/入口辅助，Claude已由用户明确暂缓，真实验收未执行；仅在明确恢复后继续，见[状态记录](docs/TK-20261105-agent-task-orchestration/claude-acceptance-status-20261116.md)。
+- 仅严格顺序记录的await命令序列、宿主末尾CreateProcess Rejected终态可抵扣一次未启动请求，不能清除此前运行会话或授权重试。[CLI边界恢复](docs/TK-20261105-agent-task-orchestration/codex-approval-recovery-20261116.md)已核对三组DONE和零任务资源遗留，原提交失败仍保留。
 - Agent Worker 的 RETIRED 表示有原始宿主日志支撑的任务授权退役，不等于线程已删除；禁止退休后恢复旧实例，原日志变更必须阻断清理/接管，真实验收仍只在临时仓库进行。
 - `agents/agent-worker/` 是独立 Agent 资源包，以其 README/运行协议为准，尚未接入部署。schema 2 先预留再创建/绑定，brief 校验接口依赖，分类回报与实例生命周期分开；旧状态显式备份升级，UNKNOWN 不当作停止。改动运行 `node --test agents/agent-worker/tests/*.test.mjs`，Git 写测试只用临时仓库，脚本与宿主验收分开报告。
 - `dev-requirement` / `dev-debug` 只维护依赖的调用参数、返回验收及自身编排覆盖，不复述依赖内部步骤或绑定其步骤号。

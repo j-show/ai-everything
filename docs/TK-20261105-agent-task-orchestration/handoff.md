@@ -49,6 +49,10 @@ flowchart LR
 
 提交 addef8c 的全新临时运行 `68a501dc-6d99-40a0-ac9d-0fbdbceb7bc5` 已从派发至 finish 完整通过。最终 worktreeRoot 为空、任务分支 0、未退役授权 0，两实例 RETIRED，原日志 hash 未变，详见[最新记录](codex-acceptance-addef8c-20261116.md)。下述旧现场恢复仅为历史，不表示当前仍有已知遗留，也不代表旧提交本身通过。
 
+## CLI边界场景与当前恢复
+
+最新原边界验收提交390960a：创建返回丢失受控注入、运行中停止/接管及旧报告Stale attempt拒绝通过；conflict真实冲突解决通过，但原提交因审批拒绝误判未能收尾。现用未提交修复在原独立CLI控制器中安全退役/清理conflict，三组均DONE，任务worktree/分支/未退役授权均0，见[边界恢复](codex-approval-recovery-20261116.md)。不能把恢复倒写为390960a原提交全程通过，需在修复提交后按新版本另行复验。Claude继续暂缓。
+
 ## 历史退役恢复
 
 提交 228c5e5 的后续真实验收曾有一个 b 任务因前置脚本失败而无法退役；现已用未提交修复经真实日志核验、安全 cleanup，原运行 DONE，任务 worktree/分支/授权均为 0，见[后续恢复记录](codex-predispatch-recovery-20261116.md)。原提交失败事实保留，不能将修复后的成功外推为该提交本身通过。
@@ -71,7 +75,7 @@ git --version
 node --test agents/agent-worker/tests/*.test.mjs scripts/upgrade/init.test.mjs scripts/deploy/deploy.test.mjs
 ```
 
-4. Claude验收已暂缓，只有用户明确恢复后才重新检查CLI/认证并继续，不自动安装或登录。其余未在本轮CLI复验的冲突、创建返回丢失和停止接管仍按各自范围安排；新设备/版本或权限变化时重新验证独立 CLI，不能沿用本机结论。均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
+4. Claude验收已暂缓，只有用户明确恢复后才重新检查CLI/认证并继续，不自动安装或登录。CLI边界场景已有新证据与conflict修复恢复，按[版本范围](codex-approval-recovery-20261116.md)核对，不再统一标为未执行；修复提交后的新版本仍需复验；新设备/版本或权限变化时重新验证独立 CLI，不能沿用本机结论。均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
 5. 记录重复派发、遗留授权/写入者、保留线程、worktree 和人工介入；停止后接管与旧 attempt 重放必须实际执行。创建返回丢失明确标注故障注入边界；不能夸大为真实网络丢包。
 
 旧 CLI 为 0.166.0-alpha.6；曾遇到 `--ephemeral` 缺父 rollout、旧 `-s workspace-write` 在托管配置下无效、PowerShell 及自动审批受限。隔离配置的受限可写临时根与系统 cmd.exe 曾使部分路径前进，最终审批服务超时仍阻塞。这是旧版本历史阻塞，本次0.169.0-alpha.11.1的辅助验收已通过，不能继续标为当前阻塞；新宿主仍须重新判断能力；不要改真实用户配置或绕过审批。

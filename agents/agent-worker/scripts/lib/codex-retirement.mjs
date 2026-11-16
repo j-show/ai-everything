@@ -37,7 +37,7 @@ function executionRows(rows, meta) {
 }
 
 /** Accept only data preparation and serializable load/JSON calls before a failed dispatch. */
-function dataTokens(source) {
+function dataTokens(source, dispatch = false) {
   const tokens = [];
   for (let i = 0; i < source.length;) {
     const ch = source[i];
@@ -67,9 +67,11 @@ function dataTokens(source) {
     }
     const word = source.slice(i).match(/^[A-Za-z_$][\w$]*/)?.[0];
     if (word) {
-      if (/^(tools|eval|Function|constructor|import|require|globalThis|global|window|self|this|Proxy|Reflect|Object|with|await|yield|async|function|class|arguments|setTimeout|setInterval|queueMicrotask|get|set|return|throw|new)$/.test(word)) return null;
+      if (/^(tools|eval|Function|constructor|import|require|globalThis|global|window|self|this|Proxy|Reflect|Object|with|await|yield|async|function|class|arguments|setTimeout|setInterval|queueMicrotask|get|set|return|throw|new)$/.test(word)
+        && !(dispatch && ['tools', 'await'].includes(word))) return null;
       tokens.push(word); i += word.length; continue;
     }
+    if (source.startsWith('?.', i)) return null;
     if (source.startsWith('===', i)) { tokens.push('==='); i += 3; continue; }
     if (!/[0-9.,:;=!?+*%<>&|()\[\]{}-]/.test(ch)) return null;
     if (ch === '(' && tokens.length) {
@@ -77,7 +79,9 @@ function dataTokens(source) {
       if (/^[A-Za-z_$]/.test(previous) || previous === ')' || previous === ']') {
         const json = tokens.slice(-3).join('') === 'JSON.stringify' && tokens.at(-4) !== '.';
         const load = previous === 'load' && tokens.at(-2) !== '.';
-        if (!json && !load) return null;
+        const wrapper = dispatch && previous === 'text' && tokens.at(-2) !== '.';
+        const command = dispatch && tokens.slice(-3).join('') === 'tools.exec_command' && tokens.at(-4) !== '.';
+        if (!json && !load && !wrapper && !command) return null;
       }
     }
     tokens.push(ch); i++;
@@ -129,6 +133,41 @@ function preDispatchFailure(call, text) {
   return dataOnlyPrefix(call.input.slice(0, offset));
 }
 
+/** Recognize only sequential awaited, logged tool calls with data-only object arguments. */
+function loggedDispatchSequence(source) {
+  const tokens = dataTokens(source, true);
+  if (!tokens) return 0;
+  let i = 0, count = 0;
+  while (i < tokens.length) {
+    if (tokens.slice(i, i + 8).join(' ') !== 'text ( await tools . exec_command ( {') return 0;
+    i += 7; const start = i; const stack = [];
+    do {
+      const token = tokens[i++];
+      if (['(', '[', '{'].includes(token)) stack.push(token);
+      else if ([')', ']', '}'].includes(token)) {
+        if (stack.pop() !== {')':'(',']':'[','}':'{'}[token]) return 0;
+      }
+    } while (i < tokens.length && stack.length);
+    const argument = tokens.slice(start, i);
+    if (stack.length || !dataExpression(argument) || argument.some(token => ['tools', 'await', 'text'].includes(token))) return 0;
+    if (tokens[i++] !== ')' || tokens[i++] !== ')') return 0;
+    if (tokens[i] === ';') i++; else if (i !== tokens.length) return 0;
+    count++;
+  }
+  return count;
+}
+
+/** A terminal host CreateProcess rejection describes exactly one unlaunched request. */
+function rejectedDispatch(call, text) {
+  if (call?.name !== 'exec' || !/^Script failed\r?\n/.test(text)) return null;
+  const boundary = text.lastIndexOf('\nScript error:');
+  if (boundary < 0 || !/^\nScript error:\r?\nexec_command failed: CreateProcess \{ message: "Rejected\("[\s\S]*"\)" \}\s*$/.test(text.slice(boundary))) return null;
+  const statements = loggedDispatchSequence(String(call.input));
+  const mentions = [...String(call.input).matchAll(/exec_command\s*\(/g)].length;
+  if (!statements || statements !== mentions) return null;
+  return { output: text.slice(0, boundary), count: 1 };
+}
+
 /** Verify quiescence; this does NOT assert that the host thread was deleted. */
 export function verifyQuiescence(agentId, input) {
   const worker = readTrace(input.workerTrace), observer = readTrace(input.observerTrace);
@@ -164,8 +203,11 @@ export function verifyQuiescence(agentId, input) {
     if (['function_call', 'custom_tool_call'].includes(p.type)) { pending.add(p.call_id); calls.set(p.call_id,{...p,started:at}); }
     if (['function_call_output', 'custom_tool_call_output'].includes(p.type)) {
       pending.delete(p.call_id);
-      const text = outputText(p.output).replace(/\\+"/g, '"');
-      const parent = calls.get(p.call_id); let args = {};
+      const rawText = outputText(p.output).replace(/\\+"/g, '"');
+      const parent = calls.get(p.call_id);
+      const rejection = rejectedDispatch(parent, rawText);
+      const text = rejection?.output ?? rawText;
+      let args = {};
       try { args = JSON.parse(parent?.arguments ?? '{}'); } catch { /* Opaque arguments cannot prove draining. */ }
       const effective=parent?.name==='wait' ? (origins.get(args.cell_id)??parent) : parent;
       const running = text.match(/Script running with cell ID\s+([\w:.-]+)/i);
@@ -184,7 +226,7 @@ export function verifyQuiescence(agentId, input) {
           const commands=[...native.values()].filter(c=>c.started>=effective.started && c.started<=at && ['completed','failed'].includes(c.status) && Number.isInteger(c.exit_code));
           const launched = [...native.values()].some(c => c.started >= effective.started && c.started <= at);
           const failedBeforeDispatch = parent?.name === 'exec' && !launched && preDispatchFailure(parent, text);
-          requireValue(envelopes>=count || commands.length>=count || failedBeforeDispatch,'Opaque nested command results cannot prove draining');
+          requireValue(Math.max(envelopes, commands.length) + (rejection?.count ?? 0) >= count || failedBeforeDispatch,'Opaque nested command results cannot prove draining');
         }
       }
       if (Number.isInteger(target) && /["']?exit_code["']?\s*:\s*-?\d+/.test(text)

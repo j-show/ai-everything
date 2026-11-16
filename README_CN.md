@@ -10,7 +10,7 @@
 
 [Agent Worker](agents/agent-worker/README.md) 提供 Claude/Codex 声明、专用技能及 Node/Git 脚本：brief/接口检查、派发预留、分类回报和独立 worktree 集成。Codex 退役通过原始日志核验后撤销任务授权，不声称删除线程。新任务分支为 `chore/worktree-<runId>-<taskId>`，工作目录为 `<worktreeRoot>/worktree-<runId>-<taskId>`，状态目录使用 `agent-worker`；worktreeRoot 默认是 `<Git common directory>/agent-worker-worktrees`，自定义外部根目录须与仓库及 Git 元数据互不包含，不再兼容旧布局；仅主代理集成回目标分支并删除任务 worktree/分支。旧 schema 运行须显式迁移，暂未接入部署。验证命令：`node --test agents/agent-worker/tests/*.test.mjs`；[真实宿主验收范围与结果](docs/TK-20261105-agent-task-orchestration/codex-acceptance.md)单独记录；换设备开发先读[交接入口](docs/TK-20261105-agent-task-orchestration/handoff.md)。
 
-子代理必须显式使用全新上下文。[2026-11-16 桌面复验](docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)正式运行 DONE；首轮继承上下文失败的两个 worktree 和未退役授权已由[适配器修复安全恢复](docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。输出按明确文本块解码，fork 执行边界按原生线程/turn 归属核对。后续“命令尚未调用就失败”的误判已通过保守证明[修复并恢复](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)，不明确失败仍阻断。
+子代理必须显式使用全新上下文。[2026-11-16 桌面复验](docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)正式运行 DONE；首轮继承上下文失败的两个 worktree 和未退役授权已由[适配器修复安全恢复](docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。输出按明确文本块解码，fork 执行边界按原生线程/turn 归属核对。后续“命令尚未调用就失败”的误判已通过保守证明[修复并恢复](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)，不明确失败仍阻断。严格顺序await源码中单次宿主CreateProcess审批拒绝可计为未启动请求；[CLI边界恢复](docs/TK-20261105-agent-task-orchestration/codex-approval-recovery-20261116.md)已清理后续conflict遗留授权，不放行被拒命令。
 
 已提交版本 addef8c 的[全新上下文桌面验收](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)通过：并行开发、原实例 rebase、退役和清理均完成，DONE，本运行任务 worktree/分支/未退役授权均为 0。
 

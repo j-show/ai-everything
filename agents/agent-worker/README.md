@@ -20,6 +20,8 @@ Codex 不能关闭线程时，可在执行静止、工具排空且真实日志�
 
 [Claude验收状态](../../docs/TK-20261105-agent-task-orchestration/claude-acceptance-status-20261116.md)：用户2026-11-16明确暂缓；检查范围内缺少CLI和可用认证，真实宿主流程尚未执行。仅在明确恢复后继续，不以Codex通过代替。
 
+[CLI边界与审批拒绝恢复](../../docs/TK-20261105-agent-task-orchestration/codex-approval-recovery-20261116.md)：真实冲突、返回丢失注入、运行中停止/接管、旧报告拒绝已取证；conflict收尾经未提交修复恢复，三组DONE，任务资源为0。适配器仅对严格顺序await及宿主CreateProcess Rejected记录计入一次未启动请求，不执行被拒命令或放宽运行会话检查。
+
 ## 入口与使用
 
 Claude 与 Codex 声明分别在 `claude/` 和 `codex/`。本包尚未接入仓库部署器，资源存在不代表宿主已发现。按宿主原生方式加载声明，并在提示中传入 `packageRoot` 的绝对路径与目标仓库路径；本次交付不自动安装或改用户配置。

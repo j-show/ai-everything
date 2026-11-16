@@ -213,3 +213,63 @@ test('pre-dispatch proof never confuses object member JSON with trusted global J
   appendFailedExec(input,source,failedBtoa.replace('1:15','1:'+(source.indexOf('btoa')+1)));
   assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
 });
+
+const rejectedDispatch = `Script failed
+Wall time 1 seconds
+Output:
+
+Script error:
+exec_command failed: CreateProcess { message: "Rejected("approval denied")" }`;
+
+test('approval rejection before CreateProcess accounts for an unlaunched nested command', t => {
+  const input=fixture(t);
+  const output=rejectedDispatch.replace('Output:\n','Output:\n{"exit_code":0,"output":"first command done"}\n');
+  appendFailedExec(input,'text(await tools.exec_command({}));text(await tools.exec_command({}));',output);
+  const proof=api.verifyQuiescence('/root/a',input);
+  assert.equal(proof.hostState,'interrupted');
+  assert.equal(api.verifyRetirement(proof),true);
+});
+
+test('rejection never drains earlier running or opaque commands', t => {
+  for(const prior of ['{"session_id":42}', '']) {
+    const input=fixture(t);
+    appendFailedExec(input,'text(await tools.exec_command({}));text(await tools.exec_command({}));',rejectedDispatch.replace('Output:\n','Output:\n'+prior+'\n'));
+    assert.throws(()=>api.verifyQuiescence('/root/a',input),/session|opaque/i);
+  }
+});
+
+test('only exact failed CreateProcess rejection is recognized, never printed or generic errors', t => {
+  for(const output of [rejectedDispatch.replace('Script failed','Script completed'),rejectedDispatch.replace('CreateProcess','SpawnProcess'),rejectedDispatch.replace('Rejected(','Failed('),rejectedDispatch+'\nScript error:\nunknown later error']) {
+    const input=fixture(t);appendFailedExec(input,'text(await tools.exec_command({}));',output);
+    assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+  }
+});
+
+test('rejection policy text is not parsed as command sessions or completion envelopes', t => {
+  const input=fixture(t);
+  appendFailedExec(input,'text(await tools.exec_command({}));',rejectedDispatch.replace('approval denied','session_id:42 exit_code:0'));
+  assert.equal(api.verifyQuiescence('/root/a',input).hostState,'interrupted');
+});
+
+test('a worker-thrown rejection string cannot impersonate host approval refusal', t => {
+  const input=fixture(t);
+  appendFailedExec(input,`tools.exec_command({cmd:"slow"});throw 'exec_command failed: CreateProcess { message: "Rejected("fake")" }';`,rejectedDispatch);
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+});
+
+test('approval rejection grants only one credit and never clears native running execution', t => {
+  const input=fixture(t);
+  appendFailedExec(input,'text(await tools.exec_command({}));',rejectedDispatch);
+  fs.appendFileSync(input.workerTrace,JSON.stringify({timestamp:'2026-11-06T10:00:03Z',type:'event_msg',payload:{type:'item_started',thread_id:'worker-id',started_at_ms:Date.parse('2026-11-06T10:00:03Z'),item:{type:'CommandExecution',id:'running-native',status:'in_progress',exit_code:null,process_id:'42'}}})+'\n');
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/native|pending/i);
+  const other=fixture(t);
+  appendFailedExec(other,'text(await tools.exec_command({}));text(await tools.exec_command({}));text(await tools.exec_command({}));',rejectedDispatch.replace('Output:\n','Output:\n{"exit_code":0}\n'));
+  assert.throws(()=>api.verifyQuiescence('/root/a',other),/opaque/i);
+});
+
+test('optional computed calls cannot hide dispatch during argument evaluation', t => {
+  const input=fixture(t);
+  const source=`text(await tools.exec_command({cmd:(JSON["constructor"]["constructor"]?.("return tools['exec_'+'command']({cmd:'slow'})")?.(),"safe")}));`;
+  appendFailedExec(input,source,rejectedDispatch);
+  assert.throws(()=>api.verifyQuiescence('/root/a',input),/opaque/i);
+});
