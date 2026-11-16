@@ -6,6 +6,7 @@
 | --- | --- |
 | Codex 桌面 | [addef8c 复验](codex-acceptance-addef8c-20261116.md)：DONE、零任务资源遗留 |
 | 独立 Codex CLI | [104824e / 0.169.0-alpha.11.1](codex-cli-acceptance-20261116.md)：辅助验收 DONE、零任务资源遗留 |
+| Claude Code | [用户暂缓](claude-acceptance-status-20261116.md)：本次未找到CLI及已检测认证，真实验收未执行 |
 
 本文以下为2026-11-06历史范围；不代表当前全部宿主、版本或场景均已验收。
 

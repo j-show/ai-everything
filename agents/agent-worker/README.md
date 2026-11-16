@@ -18,6 +18,8 @@ Codex 不能关闭线程时，可在执行静止、工具排空且真实日志�
 
 [独立 CLI 验收](../../docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md)：0.169.0-alpha.11.1 / 104824e 的全新上下文、并行、rebase、退役和清理达到 DONE，真实测试8/8，零任务资源遗留；有 cmd 转义纠正、临时入口及一次协调消息辅助，保留与桌面验收的范围区别。
 
+[Claude验收状态](../../docs/TK-20261105-agent-task-orchestration/claude-acceptance-status-20261116.md)：用户2026-11-16明确暂缓；检查范围内缺少CLI和可用认证，真实宿主流程尚未执行。仅在明确恢复后继续，不以Codex通过代替。
+
 ## 入口与使用
 
 Claude 与 Codex 声明分别在 `claude/` 和 `codex/`。本包尚未接入仓库部署器，资源存在不代表宿主已发现。按宿主原生方式加载声明，并在提示中传入 `packageRoot` 的绝对路径与目标仓库路径；本次交付不自动安装或改用户配置。

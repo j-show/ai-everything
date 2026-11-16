@@ -371,3 +371,5 @@ stateDiagram-v2
 最新已提交版本 [addef8c 真实宿主验收](codex-acceptance-addef8c-20261116.md)：新运行显式全新上下文，完成并行开发、原实例 rebase、主代理集成、退役和清理，DONE，任务 worktree/分支/未退役授权均为 0；Agent 回归 54/54、真实最终测试 8/8。此前失败/恢复保留为各自版本历史。
 
 独立 Codex CLI 后续[真实验收](codex-cli-acceptance-20261116.md)：0.169.0-alpha.11.1 / 104824e 的全新上下文、并行、原实例rebase、退役/清理 DONE，真实最终测试8/8，零任务资源遗留；有 cmd 转义纠正、临时文件入口和一次协调消息辅助，与桌面运行及其54/54回归分开计数。
+
+2026-11-16 Claude[验收状态](claude-acceptance-status-20261116.md)：仅执行环境检查，PATH/常见位置无CLI，已检查来源无可用认证；用户明确暂缓。真实宿主流程尚未执行，无Claude验收资源，不计为通过或清理成功。仅在用户明确恢复后继续；Codex桌面和独立CLI各自通过范围不变。
