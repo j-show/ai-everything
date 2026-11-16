@@ -8,7 +8,7 @@ schema 2 增加结构化 brief、生产/消费接口检查、DISPATCHING 预留�
 
 Codex 不能关闭线程时，可在执行静止、工具排空且真实日志证明成立后 `retire-agent` 撤销任务授权为 RETIRED，保留 completed/interrupted 原状态。它不等于线程被删除；后续发现旧实例活动就拒绝清理或接管。具体证据与限制见运行协议。
 
-[真实宿主验收](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance.md)：当前 Codex 桌面原生子代理四个临时场景均 DONE；独立 CLI 与 Claude 的范围限制另列，不以单元测试代替宿主验收。
+[最新已提交版本验收](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)：addef8c 的 Codex 桌面全新上下文、并行开发、rebase、退役和清理均通过，DONE，本运行任务 worktree/分支/未退役授权均为 0；自动回归 54/54、真实最终测试 8/8。独立 CLI 与 Claude 不在本轮范围，历史失败/恢复记录仍保留。
 
 换设备或接续验收，先读[开发交接](../../docs/TK-20261105-agent-task-orchestration/handoff.md)，其中区分历史结果、新设备检查和不可迁移的运行证据。
 

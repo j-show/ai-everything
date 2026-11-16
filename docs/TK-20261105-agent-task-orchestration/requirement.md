@@ -132,3 +132,5 @@ flowchart TD
 后续退役修复与[真实宿主恢复](codex-recovery-20261116.md)：首轮两个遗留 worktree/分支/授权经真实日志核验清理，原 run DONE；此前未清理结论保留为历史。新上下文派发约束不变。
 
 后续[前置失败误判修复与真实恢复](codex-predispatch-recovery-20261116.md)：另一个运行中 b 的单个遗留 worktree/分支/授权经保守证明、真实退役与 cleanup 清理，原 run DONE；不改变本文此前历史证据的版本范围。
+
+最新已提交版本 [addef8c 真实宿主验收](codex-acceptance-addef8c-20261116.md)：新运行显式全新上下文，完成并行开发、原实例 rebase、主代理集成、退役和清理，DONE，任务 worktree/分支/未退役授权均为 0；Agent 回归 54/54、真实最终测试 8/8。此前失败/恢复保留为各自版本历史。

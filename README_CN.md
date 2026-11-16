@@ -12,6 +12,8 @@
 
 子代理必须显式使用全新上下文。[2026-11-16 桌面复验](docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)正式运行 DONE；首轮继承上下文失败的两个 worktree 和未退役授权已由[适配器修复安全恢复](docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。输出按明确文本块解码，fork 执行边界按原生线程/turn 归属核对。后续“命令尚未调用就失败”的误判已通过保守证明[修复并恢复](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)，不明确失败仍阻断。
 
+已提交版本 addef8c 的[全新上下文桌面验收](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)通过：并行开发、原实例 rebase、退役和清理均完成，DONE，本运行任务 worktree/分支/未退役授权均为 0。
+
 - [Node.js](https://nodejs.org/) **22+**（ES 模块；`scripts/**/*.mjs` 使用 `import` 与现代 `fs` API）
 - 技能和规则升级默认使用 Git 浅层稀疏检出，要求 `PATH` 中有 Git；可通过 `--fetch` 改用 HTTPS 归档下载。
 - 默认 `--git` 不加载 `tar`。`--fetch` 只在提取归档时加载该开发依赖；使用前运行 `npm install --ignore-scripts` 安装。构建和部署脚本只依赖 Node 标准库。当前没有 `prepare` 脚本。`npm run upgrade:init` 需要单独执行，会联网调用 `npx skills`。

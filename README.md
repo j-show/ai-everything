@@ -12,6 +12,8 @@ Agent Worker provides Claude/Codex definitions, dedicated skills and Node/Git he
 
 Workers must be created with explicitly fresh context. [2026-11-16 desktop acceptance](docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md) reached DONE in the formal run; the initial inherited-context failure was subsequently [recovered with the adapter fix](docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md), retiring both leases and safely removing both worktrees. Typed text outputs are decoded explicitly; fork execution is scoped by native thread/turn ownership. A conservative pre-dispatch failure proof also [recovered a later blocked lease](docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md); uncertain failed scripts remain blocked.
 
+Committed version addef8c passed [fresh-context desktop acceptance](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md): parallel development, same-instance rebase, retirement and cleanup reached DONE with zero remaining task worktrees, branches or unretired leases.
+
 - [Node.js](https://nodejs.org/) **22+** (ES modules; `scripts/**/*.mjs` use `import` and modern `fs` APIs)
 - Skill and rule upgrades default to Git shallow sparse checkout and require Git on `PATH`; use `--fetch` for HTTPS archive downloads.
 - Default `--git` upgrades do not load `tar`. `--fetch` loads that development dependency only when extracting an archive; install it with `npm install --ignore-scripts` before using `--fetch`. Build and deploy scripts use only Node standard libraries. There is no `prepare` script. Run `npm run upgrade:init` separately; it calls `npx skills` over the network.

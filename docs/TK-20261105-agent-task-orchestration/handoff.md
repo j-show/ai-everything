@@ -6,7 +6,7 @@
 
 实现兼容 Claude/Codex 声明的 `agent-worker`：拆任务树、按依赖并行派发、每个 worker 独立 worktree 实现并提交、基线变化则反复 rebase/解决冲突/验证后申报，主代理串行集成、清理并完成 reviewer 审查闭环。
 
-按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，历史宿主结论以第 15 节及验收记录为准。
+按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，最新已提交版本的宿主结论以 [addef8c 复验](codex-acceptance-addef8c-20261116.md)为准；第 15 节保留历史范围。
 
 固定决策：公共技能使用仓库现有技能，其他技能仅属于此 Agent；feature 调用 dev-requirement，bugfix 调用 dev-debug，仅跳过子任务流程文档创建；主代理整体自审闭环；部署暂不处理。用户已授权持续定位、修复、复审、验证，不新增逐轮审批。本仓库不自动创建分支或提交；任务工作分支/worktree 由已批准的编排协议管理。
 
@@ -28,9 +28,9 @@ flowchart LR
 | 范围 | 状态及证据 |
 | --- | --- |
 | B1–B37 资源、协议及脚本 | 已实现；schema 2、brief/接口、预留、分类回报、生命周期、并行 worktree 与 Git CAS 集成 |
-| Codex 桌面原生子代理 | 2026-11-06 四临时场景 DONE：并行、绑定边界创建返回丢失、rebase、停止后接管 |
-| 自动回归 | 2026-11-07 交接前重跑完整 66/66，0 失败/跳过；新设备须重跑，不能继承通过结论 |
-| 当前路径调整 | Agent 回归 43/43；2026-11-16 桌面原生新上下文复验 DONE、最终测试 8/8；首轮失败的两个 worktree/未退役授权已在修复版中安全清理，原 run DONE，见[恢复记录](codex-recovery-20261116.md) |
+| Codex 桌面原生子代理 | addef8c 本轮全新上下文、并行开发、原实例 rebase、退役及清理均通过，DONE，零任务资源遗留；[证据](codex-acceptance-addef8c-20261116.md) |
+| 自动回归 | 本轮已提交包 Agent 回归 54/54，真实最终测试 8/8；维护脚本结果仍属此前历史。新设备须重跑，不能继承通过结论 |
+| 历史路径验收 | Agent 回归 43/43；2026-11-16 桌面原生新上下文复验 DONE、最终测试 8/8；首轮失败的两个 worktree/未退役授权已在修复版中安全清理，原 run DONE，见[恢复记录](codex-recovery-20261116.md) |
 | 独立 Codex CLI | 曾验证原生角色加载及部分并行/rebase；修复后完整复测被自动审批超时阻塞，尚未全程通过 |
 | Claude 真实宿主 | 未验收；旧设备当时未找到 CLI，新设备重新探测 |
 | 部署 | 用户明确暂不处理，尚未集成部署器 |
@@ -39,7 +39,11 @@ flowchart LR
 
 最新修复针对 Codex completed/interrupted 线程仍可恢复、无法证明永久关闭的问题。`scripts/lib/codex-retirement.mjs` 核验原始 JSONL 中直接控制器、同根 session、绑定时间窗、真实查询和工具排空，产生 `RETIRED` 授权退役；dispatch/lifecycle/runtime 在清理、释放、接管、集成、完成时复查证明。它不是线程删除，退休实例禁止恢复；原日志变化必须阻塞。回归位于 `tests/retirement.test.mjs`。路径与主代理集成/清理职责按 proposal.md 第 5 节及运行协议执行；旧布局不再兼容。此前便携摘要的脚本 hash 是历史受测版本，不能用于声称此后代码已通过原生宿主验收。
 
-## 最新退役恢复
+## 当前已提交版本验收
+
+提交 addef8c 的全新临时运行 `68a501dc-6d99-40a0-ac9d-0fbdbceb7bc5` 已从派发至 finish 完整通过。最终 worktreeRoot 为空、任务分支 0、未退役授权 0，两实例 RETIRED，原日志 hash 未变，详见[最新记录](codex-acceptance-addef8c-20261116.md)。下述旧现场恢复仅为历史，不表示当前仍有已知遗留，也不代表旧提交本身通过。
+
+## 历史退役恢复
 
 提交 228c5e5 的后续真实验收曾有一个 b 任务因前置脚本失败而无法退役；现已用未提交修复经真实日志核验、安全 cleanup，原运行 DONE，任务 worktree/分支/授权均为 0，见[后续恢复记录](codex-predispatch-recovery-20261116.md)。原提交失败事实保留，不能将修复后的成功外推为该提交本身通过。
 

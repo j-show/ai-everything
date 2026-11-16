@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "addef8cfd042d1edbcfb5e3ff1223dfa669938af",
+  "host": "Codex desktop native collaboration, explicit task-worker role, fresh context",
+  "runId": "68a501dc-6d99-40a0-ac9d-0fbdbceb7bc5",
+  "status": "DONE",
+  "finalFixtureCommit": "202e28126147c267ce5bc41acf5dfbceedd3b58a",
+  "spawnCount": 2,
+  "duplicateDispatches": 0,
+  "remainingTaskWorktrees": 0,
+  "remainingTaskBranches": 0,
+  "unretiredTaskLeases": 0,
+  "retiredInstances": 2,
+  "threadRecordsRetained": true,
+  "unknownGlobalOrphans": null,
+  "mainBranch": "main",
+  "worktreeRoot": "<Git common directory>/agent-worker-worktrees",
+  "tasks": [
+    {
+      "taskId": "a",
+      "attempt": 1,
+      "executionVersion": 1,
+      "result": "9d9f5bab244b98aad872b018ea686b81c802eee5",
+      "agentId": "/root/accept_addef_a",
+      "state": "INTEGRATED",
+      "agentState": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "b043a3ee9d79b24486ce32af686af12a387472899893c460246998a67f80dbdc"
+    },
+    {
+      "taskId": "b",
+      "attempt": 1,
+      "executionVersion": 2,
+      "result": "202e28126147c267ce5bc41acf5dfbceedd3b58a",
+      "agentId": "/root/accept_addef_b",
+      "state": "INTEGRATED",
+      "agentState": "RETIRED",
+      "rawHostState": "completed",
+      "workerSha256": "6f03c05c23ec5fd2a97f273343e551b3ea7e055b9dfa268cdf7ff5a8981c3d68"
+    }
+  ],
+  "packageFilesVerified": 32,
+  "realUserConfigurationModified": false,
+  "finalValidation": [
+    {
+      "command": [
+        "node",
+        "--test"
+      ],
+      "cwd": "<temporary fixture repository>",
+      "commit": "202e28126147c267ce5bc41acf5dfbceedd3b58a",
+      "exitCode": 0,
+      "passed": true,
+      "output": "✔ double(0) returns 0 (2.9205ms)\n✔ double(-3) returns -6 (0.1214ms)\n✔ double(4) returns 8 (0.128ms)\n✔ double(1.25) returns 2.5 (0.174ms)\n✔ triple handles zero (1.0955ms)\n✔ triple handles negative (0.1502ms)\n✔ triple handles positive (0.0851ms)\n✔ triple handles fractional (0.0572ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.8861\n"
+    }
+  ],
+  "agentRegression": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0
+  },
+  "realHostFinalTests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "worktreeRootEmpty": true,
+  "nativeMetadataConfirmsFreshContexts": true,
+  "reservationsVerified": 2,
+  "bindingsVerified": 2,
+  "userInterventions": 0,
+  "scriptOrAdapterPatched": false,
+  "conflictsOccurred": false,
+  "sourceWorkingTreeCleanAtAcceptance": true,
+  "acceptanceDate": "2026-11-16",
+  "temporaryEvidenceRootName": "agent-worker-native-addef8c-mtoaq64d",
+  "rawLogsBundled": false,
+  "packageSha256": {
+    "agents/agent-worker/README.md": "d32d7d9694302bbcd0b5929f1086875b6b90b02e34e78fa9e7d5e8f76a3856b9",
+    "agents/agent-worker/claude/agent-worker.md": "e2449f0d78365e678dc5bca10ccc7b48f8b644eef1bc5a1a09d25ca8f7c4e8e2",
+    "agents/agent-worker/claude/task-worker.md": "bd08b0224a81c6740d43119d07d7a0807af06a0594d166a68ab678253a435fe5",
+    "agents/agent-worker/codex/agent-worker.toml": "d11b10b6b8d18fca4fd412dfd70e644f50a9a5ac10ccbdaa069ab01b9bbf8111",
+    "agents/agent-worker/codex/main-session.config.toml": "fc88ef47d579ee67796dd5111acedd909491240315c958a4b74c80482c6aa4e6",
+    "agents/agent-worker/codex/task-worker.toml": "c18a106e78282507bbef0633898e423216ba2195fbdd32cde8ee358cea75f66c",
+    "agents/agent-worker/scripts/lib/brief.mjs": "672406a42ede6922e1621fe8c5b5edce9f0cea612da48b3fabbe98d99a376ffe",
+    "agents/agent-worker/scripts/lib/codex-retirement.mjs": "6cdd637d0b5f33de67a5fbc0934fb10921a07e417c498dfd9f21120b5e696051",
+    "agents/agent-worker/scripts/lib/dispatch.mjs": "12ec775a0ec5ab742cade172ddc2e0b3f5ab28a929c966d14453de5213ec0be5",
+    "agents/agent-worker/scripts/lib/git.mjs": "07f8ad4da4f0ac85a83720a1bdf901e916782948b178b272d68b5a5987030978",
+    "agents/agent-worker/scripts/lib/graph.mjs": "19793474b7d09f8995ba94525f0caca0da93b935dfc4b116993fbc96fe30eaa3",
+    "agents/agent-worker/scripts/lib/lifecycle.mjs": "c9e91a0a483b3655bbbb81086e4f42d0976114a5aec2d170c23ce19053e71c0d",
+    "agents/agent-worker/scripts/lib/migration.mjs": "49fd361d018ced4a04a73d54797d4122c11420f77622038dcf1a03d5b6ff1597",
+    "agents/agent-worker/scripts/lib/reports.mjs": "0ab8d94f8e88107c8255ba24c4183b25fc5a9656a4432ca385720f29ec016154",
+    "agents/agent-worker/scripts/lib/state.mjs": "ba66ec4182b1cf179d98a121d3580e7d54fde1fa5d214fed9aafc59520aa320b",
+    "agents/agent-worker/scripts/lib/validation.mjs": "b2cd42cb41b13a5d6c42e9f831b960cd313e99b46e93afd6972bc4ea27cae588",
+    "agents/agent-worker/scripts/orchestrator.mjs": "330b78ea8fe1c52fbfc5cdbdad66b6914ba5ac1f154c18d952ff4f009ac7d7c6",
+    "agents/agent-worker/scripts/runtime.mjs": "08c70fdf055604ee4eb06d88d81c8b52ae2202bc185663036f345f65554eb997",
+    "agents/agent-worker/skills/execute-task/README.md": "764853e3d2c9e8ba397ad8fb0cdec2fe6855c948676702cc40fd3725ebdce6c5",
+    "agents/agent-worker/skills/execute-task/SKILL.md": "edd4cf77ddaa9abf8a6a56980882515b764fce0f818ef8720514b07b9a080a65",
+    "agents/agent-worker/skills/execute-task/references/development.md": "48ec717e9a5e2e033a56af88546f2664064fe14b0a5af56f94d49bc38b4990a6",
+    "agents/agent-worker/skills/orchestrate-tasks/README.md": "090c9347eb73920c3a9da4dd21f421fbc95855bd3050109753378d78509083b5",
+    "agents/agent-worker/skills/orchestrate-tasks/SKILL.md": "4782adf3267afe8afa42c916afcc776c261fe4c05dabf224823b2b43d9a2c370",
+    "agents/agent-worker/skills/orchestrate-tasks/references/protocol.md": "c9dc424441af3f4dbe8c176457ffc7c1398e7a19fb8c6b812b638e078158941c",
+    "agents/agent-worker/tests/brief.test.mjs": "909bb85dc0a187810dc988dbe10ac6355d57099cd67f01483742a6ca614f8f50",
+    "agents/agent-worker/tests/dispatch.test.mjs": "b5b1409faaa8ad6d30c00103a21d65d6260722f9284ff05af163da9155d960be",
+    "agents/agent-worker/tests/fixtures.mjs": "a1bffe5eb2d82f4ad538148a5c2bd94539f19508cbf1e59cd101b9505ef93d90",
+    "agents/agent-worker/tests/graph.test.mjs": "095e6406524279c3bb3338133f7e151efcb98178fc556afa025798113a8b66cf",
+    "agents/agent-worker/tests/lifecycle.test.mjs": "7aaffa2596a2b0a3062d22127388de6336b87f88a6c611a5108854cc6ab96f02",
+    "agents/agent-worker/tests/reports.test.mjs": "db417cc7587502a0d2cbfd5aa4973f6cbba1d1550961ece15ad18412989af3fc",
+    "agents/agent-worker/tests/retirement.test.mjs": "151dbe73328a4808c513c952ea654836926aacfe7ffe8d5175759a563fe515da",
+    "agents/agent-worker/tests/runtime.test.mjs": "abcb650c9a0f874c37f6ff80d1b8f321f2377a6563a95b47e0587134a5ebc312"
+  },
+  "scope": "This run only; not a global orphan inventory",
+  "gitWorktreeListAfterCleanup": [
+    "main checkout"
+  ],
+  "worktreeRootEntriesAfterCleanup": []
+}
