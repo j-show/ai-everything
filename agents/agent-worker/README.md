@@ -8,13 +8,15 @@ schema 2 增加结构化 brief、生产/消费接口检查、DISPATCHING 预留�
 
 Codex 不能关闭线程时，可在执行静止、工具排空且真实日志证明成立后 `retire-agent` 撤销任务授权为 RETIRED，保留 completed/interrupted 原状态。它不等于线程被删除；后续发现旧实例活动就拒绝清理或接管。具体证据与限制见运行协议。
 
-[最新已提交版本验收](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)：addef8c 的 Codex 桌面全新上下文、并行开发、rebase、退役和清理均通过，DONE，本运行任务 worktree/分支/未退役授权均为 0；自动回归 54/54、真实最终测试 8/8。独立 CLI 与 Claude 不在本轮范围，历史失败/恢复记录仍保留。
+[桌面已提交版本验收](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)：addef8c 的 Codex 桌面全新上下文、并行开发、rebase、退役和清理均通过，DONE，本运行任务 worktree/分支/未退役授权均为 0；自动回归 54/54、真实最终测试 8/8。独立 CLI 与 Claude 不在本轮范围，历史失败/恢复记录仍保留。
 
 换设备或接续验收，先读[开发交接](../../docs/TK-20261105-agent-task-orchestration/handoff.md)，其中区分历史结果、新设备检查和不可迁移的运行证据。
 
 [2026-11-16 新路径复验](../../docs/TK-20261105-agent-task-orchestration/codex-acceptance-20261116.md)：正式运行 DONE、清理完成；首轮继承上下文失败的两个 worktree 和未退役授权已由[修复版安全恢复](../../docs/TK-20261105-agent-task-orchestration/codex-recovery-20261116.md)。适配器解码结构化文本块，并核对 fork 的原生线程/turn 边界；不跳过本线程未完成工作，仍核验整份原日志 hash。
 
 [未执行命令误判恢复](../../docs/TK-20261105-agent-task-orchestration/codex-predispatch-recovery-20261116.md)：顶层前置失败只有在宿主错误区段、源码位置及受限 const 数据准备可证明时才放行；未知语法、已访问工具或动态路径仍阻断。本次遗留 b 已通过正式退役/cleanup 恢复为 DONE。
+
+[独立 CLI 验收](../../docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md)：0.169.0-alpha.11.1 / 104824e 的全新上下文、并行、rebase、退役和清理达到 DONE，真实测试8/8，零任务资源遗留；有 cmd 转义纠正、临时入口及一次协调消息辅助，保留与桌面验收的范围区别。
 
 ## 入口与使用
 

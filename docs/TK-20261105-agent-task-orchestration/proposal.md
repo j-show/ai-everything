@@ -369,3 +369,5 @@ stateDiagram-v2
 后续[前置失败误判修复与真实恢复](codex-predispatch-recovery-20261116.md)：另一个运行中 b 的单个遗留 worktree/分支/授权经保守证明、真实退役与 cleanup 清理，原 run DONE；不改变本文此前历史证据的版本范围。
 
 最新已提交版本 [addef8c 真实宿主验收](codex-acceptance-addef8c-20261116.md)：新运行显式全新上下文，完成并行开发、原实例 rebase、主代理集成、退役和清理，DONE，任务 worktree/分支/未退役授权均为 0；Agent 回归 54/54、真实最终测试 8/8。此前失败/恢复保留为各自版本历史。
+
+独立 Codex CLI 后续[真实验收](codex-cli-acceptance-20261116.md)：0.169.0-alpha.11.1 / 104824e 的全新上下文、并行、原实例rebase、退役/清理 DONE，真实最终测试8/8，零任务资源遗留；有 cmd 转义纠正、临时文件入口和一次协调消息辅助，与桌面运行及其54/54回归分开计数。

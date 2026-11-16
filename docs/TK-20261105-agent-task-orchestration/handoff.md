@@ -6,7 +6,7 @@
 
 实现兼容 Claude/Codex 声明的 `agent-worker`：拆任务树、按依赖并行派发、每个 worker 独立 worktree 实现并提交、基线变化则反复 rebase/解决冲突/验证后申报，主代理串行集成、清理并完成 reviewer 审查闭环。
 
-按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，最新已提交版本的宿主结论以 [addef8c 复验](codex-acceptance-addef8c-20261116.md)为准；第 15 节保留历史范围。
+按顺序阅读：仓库 `AGENTS.md` → 本文 → [requirement.md](requirement.md) 的 B1–B37 → [proposal.md](proposal.md) 第 14–18 节 → [资源包 README](../../agents/agent-worker/README.md) → [运行协议](../../agents/agent-worker/skills/orchestrate-tasks/references/protocol.md) → [验收记录](codex-acceptance.md)。完整方案保留历史记录，当前路径规则见第 5 节，决策和验证记录见第 17、18 节，宿主结论分别以[桌面 addef8c 复验](codex-acceptance-addef8c-20261116.md)和[独立 CLI 104824e 验收](codex-cli-acceptance-20261116.md)为准；第 15 节保留历史范围。
 
 固定决策：公共技能使用仓库现有技能，其他技能仅属于此 Agent；feature 调用 dev-requirement，bugfix 调用 dev-debug，仅跳过子任务流程文档创建；主代理整体自审闭环；部署暂不处理。用户已授权持续定位、修复、复审、验证，不新增逐轮审批。本仓库不自动创建分支或提交；任务工作分支/worktree 由已批准的编排协议管理。
 
@@ -29,9 +29,9 @@ flowchart LR
 | --- | --- |
 | B1–B37 资源、协议及脚本 | 已实现；schema 2、brief/接口、预留、分类回报、生命周期、并行 worktree 与 Git CAS 集成 |
 | Codex 桌面原生子代理 | addef8c 本轮全新上下文、并行开发、原实例 rebase、退役及清理均通过，DONE，零任务资源遗留；[证据](codex-acceptance-addef8c-20261116.md) |
-| 自动回归 | 本轮已提交包 Agent 回归 54/54，真实最终测试 8/8；维护脚本结果仍属此前历史。新设备须重跑，不能继承通过结论 |
+| 自动回归范围 | 桌面受测包 addef8c 的 Agent 回归54/54；CLI本轮真实测试8/8，未重跑该自动回归；维护脚本仍属此前历史。新设备均须重验 |
 | 历史路径验收 | Agent 回归 43/43；2026-11-16 桌面原生新上下文复验 DONE、最终测试 8/8；首轮失败的两个 worktree/未退役授权已在修复版中安全清理，原 run DONE，见[恢复记录](codex-recovery-20261116.md) |
-| 独立 Codex CLI | 曾验证原生角色加载及部分并行/rebase；修复后完整复测被自动审批超时阻塞，尚未全程通过 |
+| 独立 Codex CLI | 0.169.0-alpha.11.1 / 提交104824e：全新上下文、并行、原实例 rebase、退役/清理 DONE，真实测试8/8、零任务资源遗留；有转义纠正/临时入口辅助，见[独立记录](codex-cli-acceptance-20261116.md) |
 | Claude 真实宿主 | 未验收；旧设备当时未找到 CLI，新设备重新探测 |
 | 部署 | 用户明确暂不处理，尚未集成部署器 |
 
@@ -40,6 +40,8 @@ flowchart LR
 最新修复针对 Codex completed/interrupted 线程仍可恢复、无法证明永久关闭的问题。`scripts/lib/codex-retirement.mjs` 核验原始 JSONL 中直接控制器、同根 session、绑定时间窗、真实查询和工具排空，产生 `RETIRED` 授权退役；dispatch/lifecycle/runtime 在清理、释放、接管、集成、完成时复查证明。它不是线程删除，退休实例禁止恢复；原日志变化必须阻塞。回归位于 `tests/retirement.test.mjs`。路径与主代理集成/清理职责按 proposal.md 第 5 节及运行协议执行；旧布局不再兼容。此前便携摘要的脚本 hash 是历史受测版本，不能用于声称此后代码已通过原生宿主验收。
 
 ## 当前已提交版本验收
+
+独立 CLI 的新运行 `bc66f518-d8e0-4784-bcc7-e8217e7a4629` 已在隔离配置/临时仓库中达到 DONE；任务 worktree/分支/未退役授权均为0。它以104824e为受测提交，有命令转义纠正、临时 worker-cli.mjs 及一次协调消息辅助，不能称为无辅助；认证副本已移除，详见[CLI记录](codex-cli-acceptance-20261116.md)。此结论独立于下述桌面运行。
 
 提交 addef8c 的全新临时运行 `68a501dc-6d99-40a0-ac9d-0fbdbceb7bc5` 已从派发至 finish 完整通过。最终 worktreeRoot 为空、任务分支 0、未退役授权 0，两实例 RETIRED，原日志 hash 未变，详见[最新记录](codex-acceptance-addef8c-20261116.md)。下述旧现场恢复仅为历史，不表示当前仍有已知遗留，也不代表旧提交本身通过。
 
@@ -65,10 +67,10 @@ git --version
 node --test agents/agent-worker/tests/*.test.mjs scripts/upgrade/init.test.mjs scripts/deploy/deploy.test.mjs
 ```
 
-4. 优先补齐独立 Codex CLI 的四场景全流程，再做 Claude 真实宿主验收；均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
+4. 当前剩余宿主重点为 Claude，以及未在本轮 CLI 复验的冲突、创建返回丢失和停止接管；新设备/版本或权限变化时重新验证独立 CLI，不能沿用本机结论。均只在新临时仓库和隔离配置目录中操作。主会话规则和 worker 声明加载方式见包内 `codex/`、`claude/`。实际派发、查询、停止、回报使用宿主原生工具，不能以脚本模拟替代。
 5. 记录重复派发、遗留授权/写入者、保留线程、worktree 和人工介入；停止后接管与旧 attempt 重放必须实际执行。创建返回丢失明确标注故障注入边界；不能夸大为真实网络丢包。
 
-旧 CLI 为 0.166.0-alpha.6；曾遇到 `--ephemeral` 缺父 rollout、旧 `-s workspace-write` 在托管配置下无效、PowerShell 及自动审批受限。隔离配置的受限可写临时根与系统 cmd.exe 曾使部分路径前进，最终审批服务超时仍阻塞。这里只是历史线索，须依据新宿主实际能力重新判断；不要改真实用户配置或绕过审批。
+旧 CLI 为 0.166.0-alpha.6；曾遇到 `--ephemeral` 缺父 rollout、旧 `-s workspace-write` 在托管配置下无效、PowerShell 及自动审批受限。隔离配置的受限可写临时根与系统 cmd.exe 曾使部分路径前进，最终审批服务超时仍阻塞。这是旧版本历史阻塞，本次0.169.0-alpha.11.1的辅助验收已通过，不能继续标为当前阻塞；新宿主仍须重新判断能力；不要改真实用户配置或绕过审批。
 
 `.agents/`、上游技能镜像、`.review/`、node_modules 等可能未进入 Git。仓库有 Skill 文件不代表新会话已登记。依据实际技能目录核对 dev-requirement/dev-debug/reviewer 及依赖；缺少必要入口就报告具体阻塞，不伪造技能调用。新设备安装或部署不在本次交接操作中自动执行。
 
@@ -81,5 +83,5 @@ node --test agents/agent-worker/tests/*.test.mjs scripts/upgrade/init.test.mjs s
 可直接交给新设备 AI 的提示词：
 
 ```text
-读取 AGENTS.md 和 docs/TK-20261105-agent-task-orchestration/handoff.md，沿用已批准 B1–B37 和方案 B。先核对工作区与本设备能力，重跑自动回归，再优先补齐独立 Codex CLI 四场景真实宿主验收，随后 Claude。仅使用临时仓库和隔离配置，不部署、不改真实用户配置、不自动创建本仓库分支或提交。区分历史证据与本次结果；先定位再修复，持续审查和验证。遇到审批或缺依赖阻塞，记录具体证据，不能用桌面通过或脚本模拟替代。
+读取 AGENTS.md 和 docs/TK-20261105-agent-task-orchestration/handoff.md，沿用已批准 B1–B37 和方案 B。先核对工作区与本设备能力，重跑自动回归，按桌面与独立 CLI 的各自验收范围重验本设备，继续 Claude 及 CLI 未覆盖场景。仅使用临时仓库和隔离配置，不部署、不改真实用户配置、不自动创建本仓库分支或提交。区分历史证据与本次结果；先定位再修复，持续审查和验证。遇到审批或缺依赖阻塞，记录具体证据，不能用桌面通过或脚本模拟替代。
 ```

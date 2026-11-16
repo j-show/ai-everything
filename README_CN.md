@@ -14,6 +14,8 @@
 
 已提交版本 addef8c 的[全新上下文桌面验收](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md)通过：并行开发、原实例 rebase、退役和清理均完成，DONE，本运行任务 worktree/分支/未退役授权均为 0。
 
+[独立 CLI 验收](docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md)在0.169.0-alpha.11.1 / 104824e上也达到DONE、零任务资源遗留；包含命令转义纠正和临时入口辅助，与桌面验收分别记录。
+
 - [Node.js](https://nodejs.org/) **22+**（ES 模块；`scripts/**/*.mjs` 使用 `import` 与现代 `fs` API）
 - 技能和规则升级默认使用 Git 浅层稀疏检出，要求 `PATH` 中有 Git；可通过 `--fetch` 改用 HTTPS 归档下载。
 - 默认 `--git` 不加载 `tar`。`--fetch` 只在提取归档时加载该开发依赖；使用前运行 `npm install --ignore-scripts` 安装。构建和部署脚本只依赖 Node 标准库。当前没有 `prepare` 脚本。`npm run upgrade:init` 需要单独执行，会联网调用 `npx skills`。

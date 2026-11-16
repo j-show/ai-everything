@@ -14,6 +14,8 @@ Workers must be created with explicitly fresh context. [2026-11-16 desktop accep
 
 Committed version addef8c passed [fresh-context desktop acceptance](docs/TK-20261105-agent-task-orchestration/codex-acceptance-addef8c-20261116.md): parallel development, same-instance rebase, retirement and cleanup reached DONE with zero remaining task worktrees, branches or unretired leases.
 
+[Independent CLI acceptance](docs/TK-20261105-agent-task-orchestration/codex-cli-acceptance-20261116.md) also reached DONE with zero task leftovers on 0.169.0-alpha.11.1 / 104824e, with command-quoting corrections and temporary-entry assistance; it remains distinct from desktop acceptance.
+
 - [Node.js](https://nodejs.org/) **22+** (ES modules; `scripts/**/*.mjs` use `import` and modern `fs` APIs)
 - Skill and rule upgrades default to Git shallow sparse checkout and require Git on `PATH`; use `--fetch` for HTTPS archive downloads.
 - Default `--git` upgrades do not load `tar`. `--fetch` loads that development dependency only when extracting an archive; install it with `npm install --ignore-scripts` before using `--fetch`. Build and deploy scripts use only Node standard libraries. There is no `prepare` script. Run `npm run upgrade:init` separately; it calls `npx skills` over the network.
