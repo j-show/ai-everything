@@ -139,7 +139,7 @@ node --test scripts/upgrade/init.test.mjs
 | `coding-vue` | 在 Vue 文件与相关 Composition API 模块上编写或修改代码；先走已安装的 **coding-common** 与 **coding-typescript**，再叠加 SFC、响应式、composables、Pinia、路由与组件测试等缺省 |
 | `dev-requirement` | 生成 `DR-<YYYYMMDD>-<feature-name>`；委托 **grilling-requirement**（pre-tag=DR、proposal-mode=auto）澄清需求并调用 **brainstorming** 自动生成同目录 `requirement.md` 与 `proposal.md`，不询问是否生成方案，仍需方案批准。可仅交付文档；用户明确禁止方案时尊重该限定。批准后按编号执行 **test-driven-development** → **requesting-code-review** → **receiving-code-review** → **verification-before-completion**；支持独立派发、当前会话实现加独立审查或披露自审 |
 | `dev-debug` | 生成 `DD-<YYYYMMDD>-<feature-name>`，通过 **grilling-requirement**（pre-tag=DD、proposal-mode=never）在 `docs/<dd-id>/requirement.md` 确认编号，禁止方案询问及生成；选择执行方式，再走 **systematic-debugging** → **test-driven-development** → **requesting-code-review** / **receiving-code-review** → **verification-before-completion**，实验恢复只撤回本轮改动、保留用户编辑，明确标注自审与阻塞 |
-| `reviewer` | 编排 **requesting-code-review** → 独立只读 **review-helper** → **receiving-code-review**，自动循环修复、验证和复审，经 **verification-before-completion** 交付；显性检查点沿用已有授权，不逐轮审批；按需调用 **test-helper** 和 **doc-helper**，支持仅审查 |
+| `reviewer` | `reviewer all` 审查整个项目，可指定“仅审查”。优先使用会话登记的依赖，也可从本次部署的同级技能目录加载。通过 **requesting-code-review** 派发只读 **review-helper**，用 **receiving-code-review** 核实反馈，按授权修复、验证和复审，最后用 **verification-before-completion** 核对结果 |
 | `skill-forge` | 创建或更新技能 |
 | `skill-review` | 审查技能质量（由 `skiller` 调用） |
 | `skiller` | 调用已安装的 **skill-forge** 一次，再循环执行 **skill-review** → 修复，直到无待处理建议 |

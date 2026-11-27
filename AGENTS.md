@@ -32,7 +32,7 @@ hooks/       ── SessionStart 配置与启动脚本
 - `-t agent` 默认写入 `~/.agents/`（例如 `~/.agents/skills`）。`--mode local` 写入当前目录的同名隐藏目录。`-t project <project dir>` 把现有 `skills/`、`commands/`、`rules/` 直接链到该项目目录。Codex 只链 `skills/`。
 - `npm run build` 在单个清单写入失败后仍继续。完成时除退出码外，还要看 `Failed to update` 日志和实际清单差异。
 - `skills/**/test-prompts.json` 是场景清单，不是测试运行器。清单存在不等于已验证。
-- 仓库里有技能文件，不等于当前会话已安装该入口。依赖缺失时核对会话可调用的技能。
+- 依赖按各技能的加载约定核对。`reviewer` 优先使用会话登记入口，缺少登记时从本次部署的同级技能目录加载；独立审查沿用解析出的 `review-helper` 入口。
 
 ## 边界
 
